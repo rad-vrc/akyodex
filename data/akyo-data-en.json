@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-11-29T06:37:03.076Z",
-  "count": 1084,
+  "updatedAt": "2026-11-30T10:10:43.973Z",
+  "count": 1085,
   "data": [
     {
       "id": "0001",
@@ -12681,6 +12681,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_0b4d5f3c-9194-446f-89f3-02c011ae3134",
       "avatarUrl": "https://vrchat.com/home/world/wrld_0b4d5f3c-9194-446f-89f3-02c011ae3134",
       "urlUpdatedAt": "2026-11-29T06:37:02.976Z"
+    },
+    {
+      "id": "2101",
+      "entryType": "avatar",
+      "displaySerial": "0948",
+      "nickname": "あひるちゃんAkyo",
+      "avatarName": "あひるちゃんあきょ",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Animal,Animal/Bird,Color,Color/Yellow Tones,Those Beyond,Environment・Weather,Environment・Weather/Waters,Style,Style/Deformed",
+      "comment": "かわいすぎ！\nリミナルスペースにもいるかも？",
+      "author": "ky_chan",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
+      "urlUpdatedAt": "2026-11-30T10:10:43.897Z"
     }
   ]
 }

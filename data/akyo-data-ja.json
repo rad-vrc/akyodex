@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-11-29T06:37:03.036Z",
-  "count": 1084,
+  "updatedAt": "2026-11-30T10:10:43.943Z",
+  "count": 1085,
   "data": [
     {
       "id": "0001",
@@ -12681,6 +12681,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_0b4d5f3c-9194-446f-89f3-02c011ae3134",
       "avatarUrl": "https://vrchat.com/home/world/wrld_0b4d5f3c-9194-446f-89f3-02c011ae3134",
       "urlUpdatedAt": "2026-11-29T06:37:02.976Z"
+    },
+    {
+      "id": "2101",
+      "entryType": "avatar",
+      "displaySerial": "0948",
+      "nickname": "あひるちゃんAkyo",
+      "avatarName": "あひるちゃんあきょ",
+      "category": "対応機種,対応機種/PC,対応機種/Quest(Android),動物,動物/鳥,色,色/黄色系,向こう側の存在,環境・天候,環境・天候/水域,作風・スタイル,作風・スタイル/デフォルメ",
+      "comment": "かわいすぎ！\nリミナルスペースにもいるかも？",
+      "author": "ky_chan",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
+      "urlUpdatedAt": "2026-11-30T10:10:43.897Z"
     }
   ]
 }
