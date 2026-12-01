@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-11-30T10:10:43.973Z",
-  "count": 1085,
+  "updatedAt": "2026-12-01T14:47:11.318Z",
+  "count": 1086,
   "data": [
     {
       "id": "0001",
@@ -12694,6 +12694,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_d6354549-51cf-473d-b41e-1cd103fa4a53",
       "urlUpdatedAt": "2026-11-30T10:10:43.897Z"
+    },
+    {
+      "id": "2102",
+      "entryType": "avatar",
+      "displaySerial": "0949",
+      "nickname": "いちごAkyo",
+      "avatarName": "イチゴAkyo",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Supported Platform/iOS,Color,Color/Red Tones,Food・Drink,Food・Drink/Food,Food・Drink/Food/Fruit",
+      "comment": "意外といなかったいちごAkyoがついに登場！\n今年は豊作だね！",
+      "author": "さいまん",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
+      "urlUpdatedAt": "2026-12-01T14:47:11.222Z"
     }
   ]
 }
