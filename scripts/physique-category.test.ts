@@ -70,8 +70,11 @@ test('jiggly is merged into soft in all catalogs and filters', () => {
     const options = categoriesForFilterPanel(extractCategories(catalog));
     assert.ok(!options.includes(removed[lang]), lang);
     const filtered = filterCatalog(catalog, { categories: [kept[lang]] });
-    for (const id of ['0047', '0185', '0305', '0404', '0831', '0952']) {
+    const formerJiggly = ['0047', '0108', '0185', '0305', '0310', '0404', '0405', '0463', '0714', '0715', '0831', '0926', '0952'];
+    for (const id of formerJiggly) {
       assert.ok(filtered.some(row => row.id === id), `${lang} ${id}`);
+      const csvRow = rows.find(row => row.ID === id)!;
+      assert.equal(csvRow.Category.split(',').filter(token => token === kept[lang]).length, 1, `${lang} csv ${id}`);
     }
   }
 });
