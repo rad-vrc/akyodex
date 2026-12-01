@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-01T14:47:11.360Z",
-  "count": 1086,
+  "updatedAt": "2026-12-01T14:49:23.445Z",
+  "count": 1087,
   "data": [
     {
       "id": "0001",
@@ -13398,6 +13398,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
       "urlUpdatedAt": "2026-12-01T14:47:11.222Z"
+    },
+    {
+      "id": "2103",
+      "entryType": "avatar",
+      "displaySerial": "0950",
+      "nickname": "いちごまめAkyo",
+      "avatarName": "いちごまめAkyo",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),지원 기기/iOS,식음료,식음료/음식,식음료/음식/과일,마메Akyo,마메,체격・형태・촉감,체격・형태・촉감/풍만,색상,색상/빨간색 계열",
+      "comment": "意外といなかったいちごAkyoのまめAkyoバージョンだよ！",
+      "author": "さいまん",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
+      "urlUpdatedAt": "2026-12-01T14:49:23.347Z"
     }
   ]
 }

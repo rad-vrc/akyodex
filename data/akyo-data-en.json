@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-01T14:47:11.318Z",
-  "count": 1086,
+  "updatedAt": "2026-12-01T14:49:23.416Z",
+  "count": 1087,
   "data": [
     {
       "id": "0001",
@@ -12707,6 +12707,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_60210d9c-5a61-44ce-8ebf-003239af9dfb",
       "urlUpdatedAt": "2026-12-01T14:47:11.222Z"
+    },
+    {
+      "id": "2103",
+      "entryType": "avatar",
+      "displaySerial": "0950",
+      "nickname": "いちごまめAkyo",
+      "avatarName": "いちごまめAkyo",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Supported Platform/iOS,Food・Drink,Food・Drink/Food,Food・Drink/Food/Fruit,Bean Akyo,Bean,Physique・Shape・Texture,Physique・Shape・Texture/Plump,Color,Color/Red Tones",
+      "comment": "意外といなかったいちごAkyoのまめAkyoバージョンだよ！",
+      "author": "さいまん",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
+      "urlUpdatedAt": "2026-12-01T14:49:23.347Z"
     }
   ]
 }
