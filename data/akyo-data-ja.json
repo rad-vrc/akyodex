@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-01T14:49:23.388Z",
-  "count": 1087,
+  "updatedAt": "2026-12-01T16:31:35.802Z",
+  "count": 1088,
   "data": [
     {
       "id": "0001",
@@ -12720,6 +12720,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_11a0853a-29b7-4650-be26-55dba3a39b8a",
       "urlUpdatedAt": "2026-12-01T14:49:23.347Z"
+    },
+    {
+      "id": "2104",
+      "entryType": "avatar",
+      "displaySerial": "0951",
+      "nickname": "SDFAkyo",
+      "avatarName": "SDFAkyo",
+      "category": "対応機種,対応機種/PC,色,色/緑色系,色/青色系,チョコミント類,ギミック・特殊,ギミック・特殊/シェーダー,体格・形状・触り心地,体格・形状・触り心地/柔らかい",
+      "comment": "なにこのAkyo！？",
+      "author": "ぎん（Gin）",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_f2ec9e9e-57b0-4a1d-8681-786ebb704aef",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_f2ec9e9e-57b0-4a1d-8681-786ebb704aef",
+      "urlUpdatedAt": "2026-12-01T16:31:35.721Z"
     }
   ]
 }
