@@ -56,6 +56,10 @@ jobs:
     name: Convert CSV to JSON and Upload to R2
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      # R2 は実在の AWS リージョン名を拒否する（InvalidRegionName）。auto を明示する
+      AWS_REGION: auto
+      AWS_DEFAULT_REGION: auto
     permissions:
       contents: write
       # bot commitのpushはGITHUB_TOKENのためon:pushワークフローを起動しない
