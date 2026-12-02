@@ -18,7 +18,7 @@ const retired = new Set(['体型', '形状・触り心地', 'Body Type', 'Shape�
 
 test('the merged category retains both sets of children and removes retired definitions', () => {
   assert.deepEqual(translations[names.ja], { en: names.en, ko: names.ko });
-  const leaves = ['うろこ', 'さらさら', 'ぬるぬる', 'ぷるぷる', 'ぺらぺら', 'トゲトゲ', 'ムキムキ', 'モサモサ・ふわふわ', '丸い', '冷たい', '四角い', '小さい', '柔らかい', '硬い', '粘着質', '豊満', '高身長'];
+  const leaves = ['うろこ', 'さらさら', 'ぬるぬる', 'ぺらぺら', 'トゲトゲ', 'ムキムキ', 'モサモサ・ふわふわ', '丸い', '冷たい', '四角い', '小さい', '柔らかい', '硬い', '粘着質', '豊満', '高身長'];
   for (const leaf of leaves) {
     const entry = translations[`${names.ja}/${leaf}`];
     assert.ok(entry, leaf);
@@ -53,6 +53,30 @@ test('thin is merged into paper-thin in all catalogs, filters, and admin definit
   const summaries = summarizeCategories({ header, records, translations, colors });
   assert.ok(!summaries.some(row => row.path === removed.ja));
   assert.ok(summaries.some(row => row.path === kept.ja && row.count >= 4));
+});
+
+test('jiggly is merged into soft in all catalogs and filters', () => {
+  const removed = { ja: `${names.ja}/ぷるぷる`, en: `${names.en}/Jiggly`, ko: `${names.ko}/탱글탱글` };
+  const kept = { ja: `${names.ja}/柔らかい`, en: `${names.en}/Soft`, ko: `${names.ko}/부드러운` };
+  assert.equal(translations[removed.ja], undefined);
+  assert.deepEqual(translations[kept.ja], { en: kept.en, ko: kept.ko });
+
+  for (const lang of ['ja', 'en', 'ko'] as const) {
+    const rows = parse<Record<string, string>>(read(`data/akyo-data-${lang}.csv`), { columns: true, skip_empty_lines: true });
+    const catalog: AkyoData[] = JSON.parse(read(`data/akyo-data-${lang}.json`)).data;
+    for (const category of [...rows.map(row => row.Category), ...catalog.map(row => row.category)]) {
+      assert.ok(!category.split(',').includes(removed[lang]), lang);
+    }
+    const options = categoriesForFilterPanel(extractCategories(catalog));
+    assert.ok(!options.includes(removed[lang]), lang);
+    const filtered = filterCatalog(catalog, { categories: [kept[lang]] });
+    const formerJiggly = ['0047', '0108', '0185', '0305', '0310', '0404', '0405', '0463', '0714', '0715', '0831', '0926', '0952'];
+    for (const id of formerJiggly) {
+      assert.ok(filtered.some(row => row.id === id), `${lang} ${id}`);
+      const csvRow = rows.find(row => row.ID === id)!;
+      assert.equal(csvRow.Category.split(',').filter(token => token === kept[lang]).length, 1, `${lang} csv ${id}`);
+    }
+  }
 });
 
 test('shared public and admin filter and badge grouping helpers use the merged category in every locale', () => {
