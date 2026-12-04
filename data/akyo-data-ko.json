@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-02T06:40:16.059Z",
-  "count": 1088,
+  "updatedAt": "2026-12-04T08:17:17.596Z",
+  "count": 1089,
   "data": [
     {
       "id": "0001",
@@ -13424,6 +13424,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_f2ec9e9e-57b0-4a1d-8681-786ebb704aef",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_f2ec9e9e-57b0-4a1d-8681-786ebb704aef",
       "urlUpdatedAt": "2026-12-01T16:31:35.721Z"
+    },
+    {
+      "id": "2105",
+      "entryType": "world",
+      "displaySerial": "0138",
+      "nickname": "Villa Azure",
+      "avatarName": "Villa Azure",
+      "category": "월드,지원 기기,지원 기기/PC",
+      "comment": "",
+      "author": "Bell_7e",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_98529c9f-3c12-4040-bdec-9495d7119b4f",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_98529c9f-3c12-4040-bdec-9495d7119b4f",
+      "urlUpdatedAt": "2026-12-04T08:17:17.420Z"
     }
   ]
 }
