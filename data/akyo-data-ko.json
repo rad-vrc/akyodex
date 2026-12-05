@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-04T08:17:17.596Z",
-  "count": 1089,
+  "updatedAt": "2026-12-05T02:32:11.552Z",
+  "count": 1090,
   "data": [
     {
       "id": "0001",
@@ -13437,6 +13437,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_98529c9f-3c12-4040-bdec-9495d7119b4f",
       "avatarUrl": "https://vrchat.com/home/world/wrld_98529c9f-3c12-4040-bdec-9495d7119b4f",
       "urlUpdatedAt": "2026-12-04T08:17:17.420Z"
+    },
+    {
+      "id": "2106",
+      "entryType": "avatar",
+      "displaySerial": "0952",
+      "nickname": "イルミネーションAkyo",
+      "avatarName": "イルミネーションAkyo",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),지원 기기/iOS,기믹・특수,기믹・특수/발광,초코민트류",
+      "comment": "【yuwaの解説】\n金色、ミント、ピンク、青の小さな灯りが、体のあちこちでゆっくりまたたく「イルミネーションAkyo」です。 イルミネーションのマテリアルは、ChatGPTに作ってもらいました。 冬の夜のお散歩や、雪景色での記念撮影のおともにどうぞ。",
+      "author": "yuwa1027",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_769d7659-2ee7-4842-ab6c-66dd9caf4300",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_769d7659-2ee7-4842-ab6c-66dd9caf4300",
+      "urlUpdatedAt": "2026-12-05T02:32:11.365Z"
     }
   ]
 }
