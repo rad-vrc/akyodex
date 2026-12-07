@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-06T07:21:31.938Z",
-  "count": 1091,
+  "updatedAt": "2026-12-07T15:43:37.495Z",
+  "count": 1092,
   "data": [
     {
       "id": "0001",
@@ -13463,6 +13463,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_611328fe-f746-4687-88e9-ab9e95300992",
       "avatarUrl": "https://vrchat.com/home/world/wrld_611328fe-f746-4687-88e9-ab9e95300992",
       "urlUpdatedAt": "2026-12-06T07:21:31.757Z"
+    },
+    {
+      "id": "2108",
+      "entryType": "avatar",
+      "displaySerial": "0953",
+      "nickname": "あじのりAkyo",
+      "avatarName": "akyo_ajinori",
+      "category": "지원 기기,지원 기기/PC,식음료,식음료/음식,색상,색상/초록색 계열,색상/파란색 계열,초코민트류",
+      "comment": "単品でもおいしい！",
+      "author": "Nagisa_Imawari",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
+      "urlUpdatedAt": "2026-12-07T15:43:37.311Z"
     }
   ]
 }
