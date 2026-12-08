@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-08T15:03:19.138Z",
-  "count": 1093,
+  "updatedAt": "2026-12-08T15:11:05.667Z",
+  "count": 1094,
   "data": [
     {
       "id": "0001",
@@ -12798,6 +12798,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
       "urlUpdatedAt": "2026-12-08T15:03:19.092Z"
+    },
+    {
+      "id": "2110",
+      "entryType": "avatar",
+      "displaySerial": "0955",
+      "nickname": "そんなこと言われてもAkyo",
+      "avatarName": "そんなこと言われてもなぁ․․",
+      "category": "対応機種,対応機種/PC,色,色/青色系,ギミック・特殊,ギミック・特殊/シェーダー,チョコミント類,色/緑色系",
+      "comment": "鳥チョコミントAkyo！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_ef3f9a71-5b41-474c-a4a9-98fb7786cb60",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_ef3f9a71-5b41-474c-a4a9-98fb7786cb60",
+      "urlUpdatedAt": "2026-12-08T15:11:05.612Z"
     }
   ]
 }
