@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-07T15:43:37.495Z",
-  "count": 1092,
+  "updatedAt": "2026-12-08T15:03:19.206Z",
+  "count": 1093,
   "data": [
     {
       "id": "0001",
@@ -13476,6 +13476,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
       "urlUpdatedAt": "2026-12-07T15:43:37.311Z"
+    },
+    {
+      "id": "2109",
+      "entryType": "avatar",
+      "displaySerial": "0954",
+      "nickname": "およそ300m先、右方向にAkyo",
+      "avatarName": "およそ300m先、右方向です！！！",
+      "category": "지원 기기,지원 기기/PC,기믹・특수,기믹・특수/애니메이션,초코민트류,색상,색상/초록색 계열,색상/파란색 계열",
+      "comment": "何この動き！！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
+      "urlUpdatedAt": "2026-12-08T15:03:19.092Z"
     }
   ]
 }

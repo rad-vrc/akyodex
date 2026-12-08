@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-07T15:43:37.442Z",
-  "count": 1092,
+  "updatedAt": "2026-12-08T15:03:19.171Z",
+  "count": 1093,
   "data": [
     {
       "id": "0001",
@@ -12785,6 +12785,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_76e82788-0634-471e-879e-1a4d4520fa2e",
       "urlUpdatedAt": "2026-12-07T15:43:37.311Z"
+    },
+    {
+      "id": "2109",
+      "entryType": "avatar",
+      "displaySerial": "0954",
+      "nickname": "およそ300m先、右方向にAkyo",
+      "avatarName": "およそ300m先、右方向です！！！",
+      "category": "Supported Platform,Supported Platform/PC,Gimmick・Special,Gimmick・Special/Animation,Mint Chocolate,Color,Color/Green Tones,Color/Blue Tones",
+      "comment": "何この動き！！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_49c15589-cbeb-4c3a-84be-a6a7096bed3e",
+      "urlUpdatedAt": "2026-12-08T15:03:19.092Z"
     }
   ]
 }
