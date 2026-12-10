@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-08T15:11:05.747Z",
-  "count": 1094,
+  "updatedAt": "2026-12-10T16:11:15.673Z",
+  "count": 1095,
   "data": [
     {
       "id": "0001",
@@ -13502,6 +13502,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_ef3f9a71-5b41-474c-a4a9-98fb7786cb60",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_ef3f9a71-5b41-474c-a4a9-98fb7786cb60",
       "urlUpdatedAt": "2026-12-08T15:11:05.612Z"
+    },
+    {
+      "id": "2111",
+      "entryType": "avatar",
+      "displaySerial": "0956",
+      "nickname": "ももまんじゅうAkyo",
+      "avatarName": "akyo_ももまんじゅう",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),식음료,식음료/음식,식음료/음식/디저트,식음료/음식/과일,색상,색상/흰색 계열,색상/분홍색 계열,체격・형태・촉감,체격・형태・촉감/부드러운",
+      "comment": "【ささのきの手記】\n桃の形をした、蒸しあげられたakyo。ほかほかと、ほんのり甘い香りを漂わせている",
+      "author": "ささのき",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
+      "urlUpdatedAt": "2026-12-10T16:11:15.559Z"
     }
   ]
 }
