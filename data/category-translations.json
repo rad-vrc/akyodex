@@ -503,6 +503,10 @@
     "en": "Physique・Shape・Texture/Small",
     "ko": "체격・형태・촉감/작은"
   },
+  "体格・形状・触り心地/巨大": {
+    "en": "Physique・Shape・Texture/Gigantic",
+    "ko": "체격・형태・촉감/거대"
+  },
   "体格・形状・触り心地/柔らかい": {
     "en": "Physique・Shape・Texture/Soft",
     "ko": "체격・형태・촉감/부드러운"
