@@ -533,7 +533,7 @@ The current runtime code reads `ADMIN_PASSWORD_OWNER`, `ADMIN_PASSWORD_ADMIN`, a
 
 - **Production candidate**: push or merge to `main` → `deploy-cloudflare-workers-production.yml` uploads a zero-traffic Worker version
 - **Production activation**: Actions → `Deploy Cloudflare Workers Production` → `activate`
-- **Font-only activation**: successful CSV sync with a changed WOFF2 → `activate-fonts`, subject to the production-diff guard below
+- **Catalog activation**: verified CSV sync → guarded `activate-fonts` for a changed WOFF2 or `activate-catalog` for stale fallback snapshots
 - **Production rollback**: the same workflow → `rollback-worker`; optionally specify a Worker `version-id`, and the production route stays on Workers
 - **PR preview**: `deploy-cloudflare-pages-preview.yml` deploys an isolated, read-only Pages preview
 - **Reference image generator**: [read-only audit, serialization constraints, and staged rollout](docs/reference-image-generation.md)
@@ -543,15 +543,18 @@ Worker rollback cannot cross a Durable Object class lifecycle change; Durable Ob
 
 ### Guarded Automatic Activation (fonts and category colors)
 
-管理画面の変更に手動 activate を要求しない、というのが運用の原則です。Akyo の登録・編集は KV/R2 配信なのでそのまま反映されますが、バンドルに入るファイルは activate しないと出ません。そこで 2 つの経路が自動で activate を投げます。
+管理画面での編集は KV/R2 に反映されますが、障害時に使う静的カタログ、フォント、カテゴリ色は Worker のビルドに含まれます。以下の経路で自動反映します。
 
-- **`activate-fonts`** — `Sync JSON Data from CSV` が、フォント生成に成功し、WOFF2 のバイト列が変わり、生成コミットが push され、R2 アップロードが完了したときだけ要求します。フォントが変わらない場合や生成に失敗した場合は候補アップロードのみの従来動作に戻ります。フォント生成の失敗はカタログ同期を止めません。
+- **`activate-fonts`** — 同期で WOFF2 が変わった場合に、R2 と公開 API の確認後に要求します。
+- **`activate-catalog`** — フォントが変わらなくても、公開中の静的カタログが同期結果と異なり、少なくとも 1 言語の JSON に差分があれば要求します。同期から渡したコミット、候補、公開直前の main が一致しない場合は切り替えません。
 - **`activate-colors`** — `Activate category colors` が、`src/lib/category-colors.json` だけが動いた push を拾って要求します。管理画面の「色を変える」は CSV も対訳も動かさず文字も増やさないため、カタログの自動反映にもフォントの自動追従にも乗らないからです。この経路が無いと、色を変えても反映されないまま残り、次のフォント自動追従もそこで止まります。
 
-どちらも「ガード付きの Worker リリース」で、R2 への個別アップロードではありません。ビルドやアップロードの前に `scripts/guarded-release.js` が、**稼働中の本番 Worker** が返す完全なコミット ID と候補を突き合わせます（直前の同期コミットではありません）。自動 activate には次のすべてが必要です。
+同期は R2 の 3 ファイルの SHA-256 を照合してから KV を更新し、公開 API を生成済みカタログと全文比較します。伝播待ち後も不一致なら一度だけ再更新し、解消しなければ失敗します。公開後は 3 言語の静的ファイルも照合し、不一致が続く場合はロールバックします。復旧時は main で `Sync JSON Data from CSV` を再実行してください。新たなコミットがなくても古い静的ファイルを検出できます。コード変更等で自動反映が止まった場合は Actions の警告と差分を確認し、通常の手動 activate を行います。
+
+どの経路も `scripts/guarded-release.js` が **稼働中の本番 Worker** のコミットと候補を比較します。自動 activate には次のすべてが必要です。
 
 - Production is healthy and reports a full Git commit ID and Worker version UUID; its commit is an ancestor of the candidate.
-- その action が差し替えるファイルが実際に変わっていること（`activate-fonts` なら `src/fonts/mplus2-variable.subset.woff2`、`activate-colors` なら `src/lib/category-colors.json`）。
+- 対象ファイル（WOFF2、カテゴリ色、またはカタログ JSON）が実際に変わっていること。
 - Every changed path is an existing file in the allowlist: that WOFF2, `src/fonts/subset-manifest.json`, `src/lib/category-canonical.json`, `src/lib/category-colors.json`, `data/category-translations.json`, or `data/akyo-data-{ja,en,ko}.{csv,json}`. Added/deleted files and all other paths are rejected. 対訳表は実行時に GitHub から読むだけでバンドルに入らないため、色の対応表は書けるのが管理画面だけで内容が色コードに限られる（`category-operations.ts` が最上位カテゴリと登録済みの色しか通さない）ため、それぞれ許可しています。
 - Font inventory verification and the production Workers build succeed. The built font must exactly match the generated WOFF2. **フォント固有の 3 つの検証（収録状況・ビルド内 WOFF2 のバイト一致・本番の配信と CSS 参照）を回すかどうかは action 名ではなく、ゲートが検出した実差分で決まります。** `activate-colors` のゲートは WOFF2 が一緒に動いていても通すので、action 名で分岐すると未反映のフォント更新がある状態で色を変えたときに、従来必須だった検証なしでそのフォントまで公開されてしまいます（フォント起因の失敗を検出できないため巻き戻しも働きません）。
 - Production still has the same commit **and version** immediately before deployment.

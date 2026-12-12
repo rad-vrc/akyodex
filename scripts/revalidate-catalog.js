@@ -1,5 +1,7 @@
 const { setTimeout: delay } = require('node:timers/promises');
 const { diagnostic } = require('./catalog-sync-diagnostic');
+const { readFileSync } = require('node:fs');
+const { createHash } = require('node:crypto');
 
 async function revalidateCatalog({ env = process.env, request = fetch, sleep = delay, log = console } = {}) {
   const { SITE_URL, REVALIDATE_SECRET } = env;
@@ -9,10 +11,15 @@ async function revalidateCatalog({ env = process.env, request = fetch, sleep = d
     tags: ['akyo-data', 'akyo-data-ja', 'akyo-data-en', 'akyo-data-ko'],
     updateKV: true,
   };
+  if (env.VERIFY_CATALOG_UPLOAD === 'true') {
+    payload.catalogDigests = Object.fromEntries(['ja', 'en', 'ko'].map((lang) => [
+      lang, createHash('sha256').update(readFileSync(`data/akyo-data-${lang}.json`)).digest('hex'),
+    ]));
+  }
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const response = await request(`${SITE_URL}/api/revalidate`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': REVALIDATE_SECRET },
+        method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json', 'x-revalidate-secret': REVALIDATE_SECRET },
         body: JSON.stringify(payload), signal: AbortSignal.timeout(60000),
       });
       let result;

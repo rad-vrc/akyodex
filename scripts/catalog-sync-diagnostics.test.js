@@ -83,6 +83,23 @@ test('revalidation sends the existing payload and only succeeds when KV is updat
   assert.doesNotMatch(output.lines.join(' '), /revalidate-secret-value/);
 });
 
+test('sync sends the SHA-256 of each complete uploaded file to the authenticated endpoint', async () => {
+  const { createHash } = require('node:crypto');
+  let payload;
+  await revalidateCatalog({
+    env: { ...cacheEnv, VERIFY_CATALOG_UPLOAD: 'true' }, log: capture().log,
+    request: async (_, options) => {
+      assert.equal(options.redirect, 'error');
+      payload = JSON.parse(options.body);
+      return Response.json(fullResult);
+    },
+  });
+  for (const lang of ['ja', 'en', 'ko']) {
+    const file = readFileSync(join(__dirname, '..', 'data', `akyo-data-${lang}.json`));
+    assert.equal(payload.catalogDigests[lang], createHash('sha256').update(file).digest('hex'));
+  }
+});
+
 test('revalidation retries HTTP errors and incomplete success responses without exposing secrets', async () => {
   const output = capture(), waits = [];
   let calls = 0;

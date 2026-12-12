@@ -41,7 +41,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let the current R2 / KV publication finish. The next run fetches latest main.
+  cancel-in-progress: false
 
 env:
   R2_BUCKET: akyo-images
@@ -68,12 +69,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -152,8 +154,19 @@ jobs:
 
       - name: Trigger ISR Revalidation and KV Cache Update
         env:
+          VERIFY_CATALOG_UPLOAD: 'true'
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
         run: node scripts/revalidate-catalog.js
+
+      - name: Generate expected snapshots for comparison
+        run: npm run catalog:snapshots
+
+      - name: Verify published API and check fallback snapshots
+        id: publication
+        env:
+          VERIFY_CATALOG_UPLOAD: 'true'
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: node scripts/verify-catalog-publication.js sync
 
       - name: Summary
         run: |
@@ -182,23 +195,37 @@ jobs:
       # このワークフローがpushしたbot commit（JSON+フォントサブセット）は、
       # GITHUB_TOKENによるpushのため on:push の本番デプロイを起動しない
       # （GitHub仕様: GITHUB_TOKEN起点のイベントは新しいworkflow runを作らない）。
-      # フォントのバイト列が変わった場合だけ、ガード付きの自動反映を要求する。
-      # 本番との差分にアプリ変更が含まれる場合、production workflow側で停止する。
-      - name: Trigger production font activation or candidate upload
-        if: steps.sync-data.outputs.pushed == 'true'
+      # フォント不変でも静的カタログが古ければ再公開する。再実行での復旧も対象。
+      - name: Check catalog release guard
+        id: catalog-gate
+        if: steps.publication.outputs.refresh == 'true' && steps.sync-data.outputs.fontChanged != 'true'
+        env:
+          GUARDED_ACTION: activate-catalog
+        run: GITHUB_SHA="$(git rev-parse HEAD)" node scripts/guarded-release.js gate-report
+
+      - name: Trigger guarded catalog activation or candidate upload
+        if: steps.sync-data.outputs.pushed == 'true' || steps.publication.outputs.refresh == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           FONT_CHANGED: ${{ steps.sync-data.outputs.fontChanged }}
+          SYNC_SHA: ${{ steps.sync-data.outputs.sha }}
+          REFRESH: ${{ steps.publication.outputs.refresh }}
+          RELEASABLE: ${{ steps.catalog-gate.outputs.releasable }}
         run: |
           set -e
           action=upload
           if [ "$FONT_CHANGED" = "true" ]; then
             action=activate-fonts
+          elif [ "$RELEASABLE" = "true" ]; then
+            action=activate-catalog
+          elif [ "$REFRESH" = "true" ]; then
+            echo "::warning::Snapshot differs but guarded activation is blocked. Check the catalog release guard before manual activation."
+            echo "### Snapshot not published: check release guard" >> "$GITHUB_STEP_SUMMARY"
           fi
           gh workflow run deploy-cloudflare-workers-production.yml \
             --repo "${{ github.repository }}" \
             --ref main \
-            -f "action=$action"
+            -f "action=$action" -f "catalog-sha=$SYNC_SHA"
           echo "Dispatched production action: $action"
           echo "- Production action: $action" >> "$GITHUB_STEP_SUMMARY"
 
