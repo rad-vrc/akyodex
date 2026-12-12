@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-12T15:57:19.141Z",
-  "count": 1095,
+  "updatedAt": "2026-12-12T16:06:53.305Z",
+  "count": 1096,
   "data": [
     {
       "id": "0001",
@@ -13515,6 +13515,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
       "urlUpdatedAt": "2026-12-10T16:11:15.559Z"
+    },
+    {
+      "id": "2112",
+      "entryType": "avatar",
+      "displaySerial": "0957",
+      "nickname": "Akyoロボ",
+      "avatarName": "AkyoRobo",
+      "category": "지원 기기,지원 기기/PC,색상,색상/파란색 계열,색상/초록색 계열,초코민트류,식음료,식음료/음식,식음료/음식/채소,식음료/음식/디저트,기능・특성,기능・특성/합체・변신,최강 전사,기계,역사,식음료/음식/쌀・떡,기관,기관/팔,소재・원재료,소재・원재료/금속,색상/컬러풀・무지개,체격・형태・촉감,체격・형태・촉감/단단한,체격・형태・촉감/거대",
+      "comment": "ついに発見！！\n伝説のAkyoロボ！！",
+      "author": "bbbbb_himiko",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
+      "urlUpdatedAt": "2026-12-12T16:06:53.162Z"
     }
   ]
 }

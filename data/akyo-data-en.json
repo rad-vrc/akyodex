@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-12T15:57:19.111Z",
-  "count": 1095,
+  "updatedAt": "2026-12-12T16:06:53.261Z",
+  "count": 1096,
   "data": [
     {
       "id": "0001",
@@ -12824,6 +12824,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_943ae0c1-93c0-4deb-b55b-ff432e469fd9",
       "urlUpdatedAt": "2026-12-10T16:11:15.559Z"
+    },
+    {
+      "id": "2112",
+      "entryType": "avatar",
+      "displaySerial": "0957",
+      "nickname": "Akyoロボ",
+      "avatarName": "AkyoRobo",
+      "category": "Supported Platform,Supported Platform/PC,Color,Color/Blue Tones,Color/Green Tones,Mint Chocolate,Food・Drink,Food・Drink/Food,Food・Drink/Food/Vegetable,Food・Drink/Food/Sweets,Skill・Trait,Skill・Trait/Transformation,Strongest Warrior,Machine,History,Food・Drink/Food/Rice・Mochi,Body Part,Body Part/Arm,Material・Raw Material,Material・Raw Material/Metal,Color/Colorful・Rainbow,Physique・Shape・Texture,Physique・Shape・Texture/Hard,Physique・Shape・Texture/Gigantic",
+      "comment": "ついに発見！！\n伝説のAkyoロボ！！",
+      "author": "bbbbb_himiko",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
+      "urlUpdatedAt": "2026-12-12T16:06:53.162Z"
     }
   ]
 }
