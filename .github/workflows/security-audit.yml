@@ -22,10 +22,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -41,7 +41,7 @@ jobs:
         
       - name: Upload npm audit results
         if: always() && steps.npm-audit.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-audit-results
           path: audit-results.json
@@ -71,20 +71,20 @@ jobs:
 
       - name: Upload Snyk results
         if: always() && steps.snyk-config.outputs.configured == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snyk-results
           path: snyk.json
           retention-days: 30
           
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           queries: security-extended
           
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:javascript-typescript"
           
@@ -95,7 +95,7 @@ jobs:
           cat outdated.md
           
       - name: Upload outdated dependencies report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: outdated-dependencies
           path: outdated.md
@@ -104,7 +104,7 @@ jobs:
       - name: Update security audit tracker
         # Report missing/failed scans even when an earlier step failed.
         if: always()
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           SNYK_OUTCOME: ${{ steps.snyk-scan.outcome }}
           SNYK_CONFIGURED: ${{ steps.snyk-config.outputs.configured }}

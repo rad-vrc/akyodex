@@ -33,10 +33,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -44,12 +44,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify Dify CSP hash
-        run: npm run verify:dify-csp-hash
-        continue-on-error: true
-        env:
-          DIFY_CSP_HASH_CHECK_TOKEN: ${{ vars.DIFY_CSP_HASH_CHECK_TOKEN }}
-        
       - name: Run ESLint
         run: npm run lint
         continue-on-error: true
@@ -57,8 +51,13 @@ jobs:
       - name: Run TypeScript type check
         run: npx tsc --noEmit
 
+      # テストファイルが CI から漏れていないかを見る。下の glob の段に頼らず名指しで走らせる
+      # （"scripts/*.test.js" を外したときに、この見張りも一緒に外れないように）
+      - name: Check that every test file runs in CI
+        run: node --test scripts/ci-test-files.test.js
+
       - name: Run Node unit tests
-        run: npx tsx --test "src/**/*.test.ts" "scripts/*.test.ts" "scripts/*.test.js"
+        run: npx tsx --test "src/**/*.test.ts" "scripts/*.test.ts" "scripts/*.test.js" next.config.test.ts
 
       - name: Run reference image generator tests
         run: npm run test:reference-images
@@ -77,16 +76,16 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
           
       - name: Cache Next.js build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json', 'next.config.ts', 'open-next.config.ts') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx') }}
@@ -121,7 +120,7 @@ jobs:
           test -d .open-next/_next && echo "✅ Next.js assets present" || exit 1
           
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-output
           path: .open-next/
@@ -135,10 +134,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -182,7 +181,7 @@ jobs:
         run: npm run dry-run:reference-images:production
 
       - name: Upload Workers build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: workers-build-output
           path: .open-next/
@@ -201,10 +200,10 @@ jobs:
       
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -217,12 +216,12 @@ jobs:
         continue-on-error: true
         
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript, actions
           
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         
   # Job 4: Dependency Review (PR only)
   dependency-review:
@@ -236,10 +235,10 @@ jobs:
       
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Dependency Review
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: moderate
           
@@ -252,10 +251,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'

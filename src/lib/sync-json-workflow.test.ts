@@ -85,7 +85,7 @@ test('配信の dispatch は、前段が失敗したら走らせない', async (
   const workflow = await readFile(WORKFLOW_PATH, 'utf8');
   const condition = conditionOf(
     workflow,
-    'Trigger production font activation or candidate upload',
+    'Trigger guarded catalog activation or candidate upload',
   );
 
   assert.equal(

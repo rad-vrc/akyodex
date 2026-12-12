@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.19.0 || >=24.0.0"
   },
   "scripts": {
     "dev": "npm run catalog:snapshots && next dev --turbopack",
@@ -21,7 +21,6 @@
     "check:types:workers": "npm run types:workers -- --check",
     "start": "next start",
     "lint": "eslint",
-    "verify:dify-csp-hash": "node scripts/verify-dify-csp-hash.js",
     "knip": "knip",
     "social:generate": "node scripts/generate-social-images.js",
     "social:compress": "node scripts/compress-social-images.js",
@@ -55,36 +54,45 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.12",
-    "@sentry/cloudflare": "^10.66.0",
-    "@sentry/nextjs": "^10.66.0",
-    "@sentry/react": "10.66.0",
+    "@sentry/cloudflare": "^10.75.2",
+    "@sentry/nextjs": "^10.75.2",
+    "@sentry/react": "10.75.2",
     "csv-parse": "^7.0.2",
     "csv-stringify": "^6.6.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanitize-html": "^2.18.1"
   },
   "overrides": {
-    "minimatch": "10.2.4",
+    "minimatch": "11.0.12",
+    "glob": "14.0.9",
+    "undici@>=7.30.2 <=7.30.4": "7.30.4",
     "sharp": "$sharp",
     "router": {
       "path-to-regexp": "8.4.2"
     },
-    "@node-minify/core": {
-      "glob": "10.5.0"
+    "@node-minify/terser": {
+      "terser": "$terser"
     },
     "eslint": {
       "ajv": "6.14.0"
     },
     "@eslint/eslintrc": {
       "ajv": "6.14.0"
+    },
+    "@sentry/webpack-plugin": {
+      "@sentry/bundler-plugins": "10.75.2"
+    },
+    "lighthouse": {
+      "@sentry/node": "10.75.2"
     }
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@cloudflare/workers-types": "^5.20261011.1",
     "@playwright/test": "^1.56.1",
+    "@sentry/cli": "^2.58.6",
     "@tailwindcss/postcss": "^4",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^20.19.24",
@@ -92,17 +100,19 @@
     "@types/react-dom": "^19",
     "cross-env": "^10.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
     "knip": "^5.66.4",
     "lighthouse": "13.4.1",
+    "parse5": "^8.0.1",
     "postcss": "^8.5.23",
     "sharp": "^0.35.5",
     "subset-font": "^2.7.0",
     "tailwindcss": "^4",
-    "terser": "5.49.0",
+    "terser": "5.51.4",
     "tsx": "^4.19.0",
     "typescript": "5.9.3",
-    "wrangler": "^4.151.3"
+    "wrangler": "^4.171.0",
+    "yaml": "^2.9.1"
   }
 }

@@ -3,6 +3,7 @@
  */
 
 type MinimalR2BucketBinding = {
+  get: (key: string) => Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
   put: (key: string, value: ArrayBuffer | ArrayBufferView | Blob | ReadableStream | string, options?: {
     httpMetadata?: {
       contentType?: string;

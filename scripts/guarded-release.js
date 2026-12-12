@@ -30,7 +30,8 @@ const RELEASABLE = new Set([
 ]);
 
 /** workflow_dispatch の action 名 → その action が差し替えるファイル */
-const REQUIRED_BY_ACTION = { 'activate-fonts': FONT, 'activate-colors': COLORS };
+const CATALOG = ['ja', 'en', 'ko'].map((lang) => `data/akyo-data-${lang}.json`);
+const REQUIRED_BY_ACTION = { 'activate-fonts': FONT, 'activate-colors': COLORS, 'activate-catalog': CATALOG };
 
 function requiredFileFor(action) {
   const required = REQUIRED_BY_ACTION[action ?? ''];
@@ -63,7 +64,7 @@ function inspectGuardedChanges(base, target, required, root = ROOT) {
     }
     changed.push(file);
   }
-  if (!changed.includes(required)) {
+  if (![required].flat().some((file) => changed.includes(file))) {
     throw new Error(`${required} has not changed; no automatic activation is needed`);
   }
   return changed;
@@ -82,6 +83,12 @@ function assertProductionUnchanged(expected, current) {
   if (!COMMIT.test(expected.tag ?? '') || !VERSION.test(expected.version ?? '') ||
       expected.tag !== current.tag || expected.version !== current.version) {
     throw new Error('Production changed after the guarded check; refusing activation');
+  }
+}
+
+function assertSyncedCandidate(synced, candidate, currentMain) {
+  if (!COMMIT.test(synced ?? '') || synced !== candidate || candidate !== currentMain) {
+    throw new Error('Catalog sync, candidate and current main must match; refusing stale activation');
   }
 }
 
@@ -167,6 +174,10 @@ async function main(command) {
       output('font-asset', findBuiltFont());
       break;
     case 'assert-base':
+      if (process.env.CATALOG_SHA || process.env.GUARDED_ACTION === 'activate-catalog') {
+        const main = execFileSync('git', ['ls-remote', '--exit-code', 'origin', 'refs/heads/main'], { encoding: 'utf8' });
+        assertSyncedCandidate(process.env.CATALOG_SHA, process.env.GITHUB_SHA, main.split(/\s/)[0]);
+      }
       assertProductionUnchanged({
         tag: process.env.RELEASE_BASE_TAG, version: process.env.RELEASE_BASE_VERSION,
       }, await currentProduction());
@@ -192,7 +203,7 @@ async function main(command) {
   }
 }
 
-module.exports = { FONT, COLORS, requiredFileFor, inspectGuardedChanges, parseProductionRevision, assertProductionUnchanged, findBuiltFont, verifyFontResponse, verifyFontStylesheet };
+module.exports = { FONT, COLORS, requiredFileFor, inspectGuardedChanges, parseProductionRevision, assertProductionUnchanged, assertSyncedCandidate, findBuiltFont, verifyFontResponse, verifyFontStylesheet };
 if (require.main === module) {
   main(process.argv[2]).catch((error) => { console.error(error.message); process.exitCode = 1; });
 }

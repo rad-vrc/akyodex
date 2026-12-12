@@ -166,10 +166,28 @@ export async function getAkyoDataFromJSONIfExists(
   }
 }
 
-/**
- * Normalize JSON data to ensure consistent AkyoData structure
- * Handles both array format and wrapped format with metadata
- */
+// A sync must never refresh KV from an old ISR/CDN response or a different locale.
+export async function readSyncedCatalog(
+  lang: SupportedLanguage,
+  expected: unknown,
+  bucket: Pick<NonNullable<CloudflareEnv["AKYO_BUCKET"]>, "get">,
+): Promise<AkyoData[]> {
+  if (typeof expected !== "string" || !/^[a-f0-9]{64}$/.test(expected)) {
+    throw new Error(`Missing catalog digest: ${lang}`);
+  }
+  const object = await bucket.get(`data/akyo-data-${lang}.json`);
+  if (!object) throw new Error(`Missing R2 catalog: ${lang}`);
+  const bytes = await object.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  if (Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("") !== expected) {
+    throw new Error(`R2 catalog differs from synced revision: ${lang}`);
+  }
+  const data = normalizeJsonData(JSON.parse(new TextDecoder().decode(bytes)));
+  if (!data.length) throw new Error(`Empty R2 catalog: ${lang}`);
+  return data;
+}
+
+/** Accept both array format and wrapped format with metadata. */
 function normalizeJsonData(json: unknown): AkyoData[] {
   // If it's an array, use directly
   if (Array.isArray(json)) {

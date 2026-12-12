@@ -17,7 +17,12 @@ on:
           - activate
           - activate-fonts
           - activate-colors
+          - activate-catalog
           - rollback-worker
+      catalog-sha:
+        description: 'Exact main commit verified by Sync JSON Data'
+        required: false
+        type: string
       version-id:
         description: 'Optional Worker version ID for rollback-worker'
         required: false
@@ -52,7 +57,8 @@ jobs:
       inputs.action == 'upload' ||
       inputs.action == 'activate' ||
       inputs.action == 'activate-fonts' ||
-      inputs.action == 'activate-colors')
+      inputs.action == 'activate-colors' ||
+      inputs.action == 'activate-catalog')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -88,7 +94,7 @@ jobs:
 
       - name: Verify only auto-releasable files differ from production
         id: release-gate
-        if: inputs.action == 'activate-fonts' || inputs.action == 'activate-colors'
+        if: inputs.action == 'activate-fonts' || inputs.action == 'activate-colors' || inputs.action == 'activate-catalog'
         env:
           GUARDED_ACTION: ${{ inputs.action }}
         run: |
@@ -108,12 +114,20 @@ jobs:
 
       - name: Build production Workers artifact
         run: npm run build:workers:production
+        env:
+          # ブラウザー用のソースマップを作る（次の段で Sentry に上げてから配信物から消す）
+          AKYODEX_BROWSER_SOURCEMAPS: '1'
 
       - name: Verify Workers build output
         run: |
           set -euo pipefail
           test -f .open-next/worker.js
           test -d .open-next/assets
+
+      # リリース名は Worker の版の印と同じ git のコミット（ブラウザー・Worker の SDK も同じ名前を使う）。
+      # Sentry への送信に失敗してもデプロイは止めず警告だけ出す。配信物の .map は必ず消し、残れば失敗する
+      - name: Upload browser source maps to Sentry and remove them from the assets
+        run: node scripts/sentry-browser-sourcemaps.js --release "${GITHUB_SHA}"
 
       - name: Identify the generated font in the built assets
         id: font-asset
@@ -134,7 +148,7 @@ jobs:
             echo ""
             echo "- Revision: ${GITHUB_SHA}"
             echo "- Worker: ${WORKERS_NAME}"
-            echo "- Traffic: 0% until a manual activate or a guarded activate-fonts / activate-colors action"
+            echo "- Traffic: 0% until manual or guarded activation"
             echo "- Current production Worker remains active"
           } >> "${GITHUB_STEP_SUMMARY}"
 
@@ -259,7 +273,7 @@ jobs:
     if: >-
       github.ref_name == 'main' &&
       github.event_name == 'workflow_dispatch' &&
-      (inputs.action == 'activate' || inputs.action == 'activate-fonts' || inputs.action == 'activate-colors')
+      (inputs.action == 'activate' || inputs.action == 'activate-fonts' || inputs.action == 'activate-colors' || inputs.action == 'activate-catalog')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -271,7 +285,7 @@ jobs:
       RELEASE_BASE_TAG: ${{ needs.prepare-version.outputs.release-base-tag }}
       RELEASE_BASE_VERSION: ${{ needs.prepare-version.outputs.release-base-version }}
       FONT_ASSET: ${{ needs.prepare-version.outputs.font-asset }}
-      AUTO_RELEASE: ${{ inputs.action == 'activate-fonts' || inputs.action == 'activate-colors' }}
+      AUTO_RELEASE: ${{ inputs.action == 'activate-fonts' || inputs.action == 'activate-colors' || inputs.action == 'activate-catalog' }}
 
     steps:
       - name: Checkout main revision
@@ -322,7 +336,10 @@ jobs:
           echo "version-id=${candidate_version_id}" >> "${GITHUB_OUTPUT}"
 
       - name: Recheck the guarded production baseline immediately before deployment
-        if: inputs.action == 'activate-fonts' || inputs.action == 'activate-colors'
+        if: inputs.action == 'activate-fonts' || inputs.action == 'activate-colors' || inputs.action == 'activate-catalog'
+        env:
+          GUARDED_ACTION: ${{ inputs.action }}
+          CATALOG_SHA: ${{ inputs.catalog-sha }}
         run: node scripts/guarded-release.js assert-base
 
       - name: Deploy candidate version to 100 percent
@@ -419,6 +436,11 @@ jobs:
 
           echo "::error::Production Worker did not pass runtime verification."
           exit 1
+
+      - name: Verify all three deployed catalog snapshots against this build
+        run: |
+          npm run catalog:snapshots
+          node scripts/verify-catalog-publication.js deployed
 
       - name: Verify the exact generated font is served in production
         if: needs.prepare-version.outputs.font-changed == 'true'

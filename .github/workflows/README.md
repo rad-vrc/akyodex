@@ -18,10 +18,10 @@
 
 | ワークフロー | ファイル | トリガー | 主な役割 | 補足 |
 | ------------- | --------- | --------- | --------- | ---- |
-| CI | `ci.yml` | PR / push (`main`, `develop`) | 型チェック、Cloudflare Pages ビルド検証、Security Scan | ESLint と Dify CSP hash は advisory |
-| Deploy Workers staging | `deploy-cloudflare-workers-staging.yml` | non-draft PR (`main`) | 最新PRを本番相当の共有Workers環境へデプロイ | `X-Akyodex-Worker-Tag`でSHAを照合 |
+| CI | `ci.yml` | PR / push (`main`, `develop`) | 型チェック、Cloudflare Pages ビルド検証、Security Scan | ESLint は advisory |
+| Deploy Workers staging | `deploy-cloudflare-workers-staging.yml` | non-draft PR (`main`) | 最新PRを本番相当の共有Workers環境へデプロイ、ブラウザー用ソースマップをSentryへupload | `X-Akyodex-Worker-Tag`でSHAを照合、`/zukan`の実行されるscriptがCSPのnonceを持つか・`<html>`のSentryリリース名がSHAか確認 |
 | Lighthouse CI | `lighthouse-ci.yml` | PR (`main`) / manual | Lighthouse 13.4.1のモバイルsimulated計測を3回実行 | 中央値を記録し、重大な性能退行だけを予算で停止 |
-| Deploy Workers production | `deploy-cloudflare-workers-production.yml` | `main` push / dispatch | 本番候補のupload、手動activate、フォント更新のガード付き自動activate、Worker rollback | `main` pushだけでは本番trafficを変更しない |
+| Deploy Workers production | `deploy-cloudflare-workers-production.yml` | `main` push / dispatch | 本番候補のupload（ブラウザー用ソースマップのSentryへのuploadを含む）、手動activate、フォント更新のガード付き自動activate、Worker rollback | `main` pushだけでは本番trafficを変更しない。ソースマップはSentryへuploadしたあと配信物から消す |
 | Deploy Pages PR Preview | `deploy-cloudflare-pages-preview.yml` | non-draft same-repository PR (`main`) | PRごとの独立した読み取り専用Previewを作成 | Dependabotとfork PRは対象外 |
 | Conflict Check | `conflict-check.yml` | PR to `main`, push to `main` | `main` との競合をコメントで通知 | 競合解消時は古いコメントを削除 |
 | Sync JSON Data from CSV | `sync-json-data.yml` | `main` push (CSV / カテゴリ対訳変更時) / manual | JA→EN/KO CSV 再生成、CSV→JSON 変換、R2 アップロード、ISR 再検証 | GitHub へ自動コミットも行う |
@@ -117,7 +117,7 @@ Pages PR Previewが失敗またはtimeoutしたら、次を上から順に確認
 - 候補uploadに失敗した場合はfail closedで停止します。Durable Object migration追加時は、稼働中Worker向けのmigration手順を別途レビューして実行します。
 - Wrangler rollback cannot cross a Durable Object class lifecycle change. Durable Object migrationを追加・変更したversionを跨ぐ復帰は、通常の`rollback-worker`ではなく専用のmigration手順として別途レビューします。
 - 候補upload用configには本番domainを含めません。`akyodex.com/*`はroute専用configを使う手動`activate`だけがWorker routeとして設定できます。
-- アプリ変更の本番切替は`workflow_dispatch`の`activate`を明示実行した場合だけです。例外は同期workflowが要求する`activate-fonts`で、本番との差分がフォントと指定カタログファイルだけ、かつWOFF2更新がある場合に限り自動反映します。通常の候補uploadは自動activateしません。
+- アプリ変更は手動の `activate` だけで公開します。許可リスト内の変更は `activate-fonts`、`activate-colors`、`activate-catalog` で自動反映できます。同期時は R2 と公開 API を検証し、フォント変更がなくても古い静的カタログの再公開を要求します。通常の候補 upload は自動 activate しません。
 - `activate-fonts`はビルド前の差分検査と直前の本番版再確認を行い、既存routeのまま切り替えます。配信WOFF2のバイト一致とページCSSの参照まで検証し、失敗時は記録した直前Worker versionに戻します。初回導入と停止条件は[Automatic Font Subset Activation](../../README.md#automatic-font-subset-activation)を参照してください。
 - `activate`は現在の本番がWorker tag付きで健全なこととWorker secretsを確認し、同じSHAタグが複数存在しても最新の候補version IDを一意に選んで100%へdeployします。
 - runtime検証に失敗した場合、またはactivation jobがキャンセルされた場合は`wrangler rollback`で直前のWorker deploymentへ戻します。Worker routeは外しません。
@@ -156,7 +156,7 @@ Pages PR Previewが失敗またはtimeoutしたら、次を上から順に確認
 
 | Job | 役割 | Gating |
 | --- | ---- | ------ |
-| `lint-and-typecheck` | Dify CSP hash 検証、ESLint、TypeScript | TypeScript は hard fail、Dify hash と ESLint は `continue-on-error` |
+| `lint-and-typecheck` | ESLint、TypeScript | TypeScript は hard fail、ESLint は `continue-on-error` |
 | `build-validation` | Cloudflare Pages build と成果物検証 | Required check 候補 |
 | `workers-build-validation` | 本番Workers設定のLinux OpenNext buildとversion upload dry-run | Required check 候補 |
 | `security-scan` | `npm audit` と CodeQL | `npm audit` は advisory |
