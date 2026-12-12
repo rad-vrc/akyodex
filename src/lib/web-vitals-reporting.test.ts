@@ -53,6 +53,24 @@ test("INP diagnostics are bounded, retain event order and ignore unsupported ent
   assert.equal(result.inp_events[7].start_time_ms, 107);
 });
 
+test("thumbnail timings separate world and avatar images without reporting URLs", () => {
+  const origin = "https://akyodex.com";
+  const img = (path: string, duration: number) => ({
+    name: origin + path, duration, initiatorType: "img", entryType: "resource", startTime: 0, toJSON: () => ({}),
+  });
+  const rows = [
+    img("/api/avatar-image?id=private", 10), img("/api/avatar-image?id=2", 15),
+    img("/api/vrc-world-image?wrld=private", 7.2),
+    img("/api/avatar-image-other", 800), img("/logo.png", 50),
+    { ...img("/api/avatar-image", 200), initiatorType: "fetch" },
+  ];
+  assert.deepEqual(reporting.thumbnailTimingSummary(rows, origin), {
+    avatar: { count: 2, max_ms: 15, total_ms: 25 },
+    world: { count: 1, max_ms: 7, total_ms: 7 },
+  });
+  assert.equal(reporting.thumbnailTimingSummary(rows, "https://other.example"), undefined);
+});
+
 test("the production WebVitals callback attaches phases to the existing poor alert only", () => {
   const messages: { message: string; options: { extra: Record<string, unknown> } }[] = [];
   const distributions: unknown[][] = [];

@@ -60,6 +60,22 @@ test('a saved world thumbnail is returned without consulting VRChat', async () =
   assert.match(f.writes[0], /^world-thumbnails\/v1\/wrld_test\/512\/avif$/);
 });
 
+test('browser reuse lasts one day at most and cannot postpone the monthly refresh', async () => {
+  const f = fixture();
+  const read = async () => (await f.serve(async () => image())).headers.get('Cache-Control');
+  assert.equal(await read(), 'public, max-age=86400');
+  await f.flush();
+  f.advance(29 * DAY);
+  assert.equal(await read(), 'public, max-age=86400');
+  f.advance(23 * HOUR);
+  assert.equal(await read(), 'public, max-age=3600');
+  f.advance(HOUR - 1);
+  assert.equal(await read(), 'public, max-age=0');
+  f.advance(1);
+  assert.equal(await read(), 'public, max-age=60');
+  assert.equal(f.tasks.length, 1);
+});
+
 test('images younger than 30 days never recheck VRChat', async () => {
   for (const age of [6 * HOUR, 7 * DAY, 30 * DAY - 1]) {
     const f = fixture();

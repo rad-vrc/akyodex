@@ -33,16 +33,22 @@ function toKatakana(value: string): string {
   );
 }
 
-export function normalizeCatalogSearchValue(
-  value: string | undefined,
-): string[] {
+function appendSearchVariants(targets: string[], value: string | undefined): void {
   const base = String(value || "")
     .trim()
     .normalize("NFC")
     .toLowerCase();
-  if (!base) return [];
+  if (!base) return;
+  targets.push(base);
+  // Most fields (including both IDs) need no kana conversion.
+  if (/[\u30A1-\u30F6]/.test(base)) targets.push(toHiragana(base));
+  if (/[\u3041-\u3096]/.test(base)) targets.push(toKatakana(base));
+}
 
-  return Array.from(new Set([base, toHiragana(base), toKatakana(base)]));
+export function normalizeCatalogSearchValue(value: string | undefined): string[] {
+  const variants: string[] = [];
+  appendSearchVariants(variants, value);
+  return variants;
 }
 
 export function parseCatalogMultiValueField(value: string): string[] {
@@ -64,16 +70,14 @@ export function parseCatalogMultiValueField(value: string): string[] {
  * 挙げた項目だけを案内している。
  */
 export function buildCatalogSearchIndex(akyo: AkyoData): string[] {
-  const searchTargets = [
-    akyo.id || "",
-    formatDisplayId(akyo),
-    akyo.nickname || "",
-    akyo.avatarName || "",
-    akyo.category || akyo.attribute || "",
-    akyo.author || akyo.creator || "",
-  ];
-
-  return searchTargets.flatMap((value) => normalizeCatalogSearchValue(value));
+  const targets: string[] = [];
+  appendSearchVariants(targets, akyo.id);
+  appendSearchVariants(targets, formatDisplayId(akyo));
+  appendSearchVariants(targets, akyo.nickname);
+  appendSearchVariants(targets, akyo.avatarName);
+  appendSearchVariants(targets, akyo.category || akyo.attribute);
+  appendSearchVariants(targets, akyo.author || akyo.creator);
+  return targets;
 }
 
 function prepareCatalogItem(item: AkyoData): AkyoData {

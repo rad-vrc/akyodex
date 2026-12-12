@@ -35,7 +35,8 @@ async function readWithDeadline<T>(read: Promise<T>, ms: number): Promise<T> {
 function responseFor(image: Thumbnail, state: string, now: number): Response {
   const headers = getVRChatWorldImageResponseHeaders(image.contentType);
   // A stale result must not buy another day of freshness in the browser.
-  const seconds = state === 'STALE' ? 60 : Math.max(0, Math.min(3600, Math.floor((image.fetchedAt + FRESH_MS - now) / 1000)));
+  const remaining = Math.floor((image.fetchedAt + FRESH_MS - now) / 1000);
+  const seconds = state === 'STALE' ? 60 : Math.max(0, Math.min(86_400, remaining));
   headers.set('Cache-Control', `public, max-age=${seconds}`);
   headers.set('X-Image-Transformed', String(image.transformed));
   headers.set('X-World-Image-Cache', state);

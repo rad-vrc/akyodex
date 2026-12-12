@@ -19,6 +19,15 @@ test.describe("Filter panel responsive defaults", () => {
     await expect(toggleButton).toBeVisible();
     await expect(toggleButton).toHaveAttribute("aria-expanded", "false");
     await expect(filterPanel).toBeHidden();
+    await expect(page.locator("input.search-input")).toBeEnabled();
+    await expect(filterPanel.locator("button")).toHaveCount(0);
+    await toggleButton.click();
+    const search = filterPanel.locator("input[type=text]").first();
+    await search.fill("PC");
+    await page.locator('[aria-controls="zukan-filter-panel"]').click();
+    await expect(filterPanel).toBeHidden();
+    await toggleButton.click();
+    await expect(search).toHaveValue("PC");
   });
 });
 

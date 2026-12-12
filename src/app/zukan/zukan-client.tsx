@@ -45,7 +45,7 @@ import {
   reportCatalogLoadToSentry,
 } from "./catalog-performance";
 import { categoriesForFilterPanel, compareCategories } from "@/lib/akyo-data-helpers";
-import { prepareCatalogItemsInChunks } from "@/lib/catalog-preparation";
+import { parseCatalogMultiValueField, prepareCatalogItemsInChunks } from "@/lib/catalog-preparation";
 import {
   sortCatalogForDisplay,
   summarizeCatalog,
@@ -70,6 +70,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import {
+  memo,
   startTransition,
   useCallback,
   useEffect,
@@ -105,27 +106,28 @@ const LOGO_BY_LANG: Record<SupportedLanguage | "default", string> = {
   ko: "/images/logo-KO-mobile.webp",
   default: "/images/logo-US-mobile.webp",
 };
-const MULTI_VALUE_SPLIT_PATTERN = /[、,]/;
 const DEFAULT_R2_BASE_URL = "https://images.akyodex.com";
 
 const DeferredMiniAkyoBg = dynamic(
   () => import("@/components/mini-akyo-bg").then((mod) => mod.MiniAkyoBg),
   { ssr: false },
 );
-const DeferredFilterPanel = dynamic(
+// Each filter column is 350px at 16px/rem; stacked columns have a 0.75rem gap.
+const FILTER_PLACEHOLDER = "flex min-h-[44.5rem] items-center justify-center lg:min-h-[21.875rem]";
+const DeferredFilterPanel = memo(dynamic(
   () => import("@/components/filter-panel").then((mod) => mod.FilterPanel),
   {
     ssr: false,
     loading: () => (
       <div
-        className="flex min-h-[755px] items-center justify-center text-sm text-[var(--text-secondary)] lg:min-h-[403px]"
+        className={`${FILTER_PLACEHOLDER} text-sm text-[var(--text-secondary)]`}
         role="status"
       >
         <span className="h-5 w-5 animate-spin rounded-full border-2 border-orange-200 border-t-orange-600" />
       </div>
     ),
   },
-);
+));
 
 // Virtual scrolling constants
 const MOBILE_BREAKPOINT = 768;
@@ -193,14 +195,8 @@ function extractTaxonomy(
   const uniqueAuthors = new Set<string>();
 
   for (const item of akyoItems) {
-    const cats = (item.category || item.attribute || "")
-      .split(MULTI_VALUE_SPLIT_PATTERN)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const auths = (item.author || item.creator || "")
-      .split(MULTI_VALUE_SPLIT_PATTERN)
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const cats = item.parsedCategory ?? parseCatalogMultiValueField(item.category || item.attribute || "");
+    const auths = item.parsedAuthor ?? parseCatalogMultiValueField(item.author || item.creator || "");
 
     for (const category of cats) {
       uniqueCategories.add(category);
@@ -275,6 +271,8 @@ export function ZukanClient({
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState<boolean | null>(
     null,
   );
+  // Keep the panel mounted after a toggle so its search inputs survive closing.
+  const [filterPanelToggled, setFilterPanelToggled] = useState(false);
   const [selectedAkyo, setSelectedAkyo] = useState<AkyoData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [shouldRenderDetailModal, setShouldRenderDetailModal] = useState(false);
@@ -370,6 +368,7 @@ export function ZukanClient({
     isFilterPanelOpen,
     isMobile,
   });
+  const mountFilterPanel = resolvedIsFilterPanelOpen || filterPanelToggled;
 
   // Sync the server payload without replacing a completed in-memory dataset.
   useEffect(() => {
@@ -550,9 +549,14 @@ export function ZukanClient({
       });
     };
 
+    const handleOnline = () => {
+      resumeIfStalled({ type: "online", visibilityState: document.visibilityState });
+    };
+    window.addEventListener("online", handleOnline);
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
+      window.removeEventListener("online", handleOnline);
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
@@ -1031,14 +1035,15 @@ export function ZukanClient({
           <div className="space-y-2">
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                setFilterPanelToggled(true);
                 setIsFilterPanelOpen((current) =>
                   getNextFilterPanelOpenState({
                     current,
                     isMobile,
                   }),
-                )
-              }
+                );
+              }}
               aria-expanded={resolvedIsFilterPanelOpen}
               aria-controls="zukan-filter-panel"
               disabled={catalogControlsDisabled}
@@ -1090,7 +1095,7 @@ export function ZukanClient({
                 : resolvedIsFilterPanelOpen ? "block" : "hidden"
             }
           >
-            {isCurrentDatasetComplete ? (
+            {isCurrentDatasetComplete && mountFilterPanel && (
               <DeferredFilterPanel
                 // 動的に更新されるカテゴリ/作者を使用
                 categories={filterPanelCategories}
@@ -1101,21 +1106,18 @@ export function ZukanClient({
                 selectedAttributes={selectedAttributes}
                 selectedCreators={selectedCreators}
                 categoryMatchMode={categoryMatchMode}
-                selectedCreator={selectedCreators[0] || ""}
                 onAttributesChange={setSelectedAttributes}
                 onCreatorsChange={setSelectedCreators}
                 onCategoryMatchModeChange={setCategoryMatchMode}
-                onCreatorChange={(creator) =>
-                  setSelectedCreators(creator ? [creator] : [])
-                }
                 lang={lang}
                 disabled={catalogControlsDisabled}
               />
-            ) : (
+            )}
+            {!isCurrentDatasetComplete && (
               <fieldset
                 disabled
                 aria-busy="true"
-                className="flex min-h-[755px] items-center justify-center lg:min-h-[403px]"
+                className={FILTER_PLACEHOLDER}
               >
                 <legend className="sr-only">{t("loading.catalog", lang)}</legend>
                 <span
