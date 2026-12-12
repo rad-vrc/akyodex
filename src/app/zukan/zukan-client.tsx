@@ -17,6 +17,7 @@ import {
 } from "@/components/akyo-card";
 import { AkyoList } from "@/components/akyo-list";
 import { DeferredAkyoDetailModal } from "@/components/deferred-akyo-detail-modal";
+import { FilterPanel } from "@/components/filter-panel";
 import {
   IconCog,
   IconGlobe,
@@ -114,20 +115,8 @@ const DeferredMiniAkyoBg = dynamic(
 );
 // Each filter column is 350px at 16px/rem; stacked columns have a 0.75rem gap.
 const FILTER_PLACEHOLDER = "flex min-h-[44.5rem] items-center justify-center lg:min-h-[21.875rem]";
-const DeferredFilterPanel = memo(dynamic(
-  () => import("@/components/filter-panel").then((mod) => mod.FilterPanel),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className={`${FILTER_PLACEHOLDER} text-sm text-[var(--text-secondary)]`}
-        role="status"
-      >
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-orange-200 border-t-orange-600" />
-      </div>
-    ),
-  },
-));
+// Defer the buttons, not their code: first expansion must also work offline.
+const MemoizedFilterPanel = memo(FilterPanel);
 
 // Virtual scrolling constants
 const MOBILE_BREAKPOINT = 768;
@@ -368,7 +357,8 @@ export function ZukanClient({
     isFilterPanelOpen,
     isMobile,
   });
-  const mountFilterPanel = resolvedIsFilterPanelOpen || filterPanelToggled;
+  const filterPanelReady = isCurrentDatasetComplete && isMobile !== undefined;
+  const mountFilterPanel = filterPanelReady && (resolvedIsFilterPanelOpen || filterPanelToggled);
 
   // Sync the server payload without replacing a completed in-memory dataset.
   useEffect(() => {
@@ -1095,8 +1085,8 @@ export function ZukanClient({
                 : resolvedIsFilterPanelOpen ? "block" : "hidden"
             }
           >
-            {isCurrentDatasetComplete && mountFilterPanel && (
-              <DeferredFilterPanel
+            {mountFilterPanel && (
+              <MemoizedFilterPanel
                 // 動的に更新されるカテゴリ/作者を使用
                 categories={filterPanelCategories}
                 authors={currentAuthors}
@@ -1113,7 +1103,7 @@ export function ZukanClient({
                 disabled={catalogControlsDisabled}
               />
             )}
-            {!isCurrentDatasetComplete && (
+            {!filterPanelReady && (
               <fieldset
                 disabled
                 aria-busy="true"

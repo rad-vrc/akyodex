@@ -31,6 +31,34 @@ test.describe("Filter panel responsive defaults", () => {
   });
 });
 
+test.describe("Offline filter access", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, serviceWorkers: "block" });
+
+  test("first mobile expansion works offline without losing the catalog search", async ({ page, context }) => {
+    await page.goto("/zukan");
+    const search = page.locator("input.search-input");
+    const toggle = page.locator('[aria-controls="zukan-filter-panel"]');
+    const panel = page.locator("#zukan-filter-panel");
+    await expect(search).toBeEnabled();
+    await search.fill("Akyo");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(panel.locator("button")).toHaveCount(0);
+
+    await context.setOffline(true);
+    await toggle.click();
+    const categorySearch = panel.locator("input[type=text]").first();
+    await expect(categorySearch).toBeVisible();
+    await categorySearch.fill("PC");
+    await expect(search).toHaveValue("Akyo");
+    await expect(page.locator("article.akyo-card").first()).toBeVisible();
+
+    await context.setOffline(false);
+    await toggle.click();
+    await toggle.click();
+    await expect(categorySearch).toHaveValue("PC");
+  });
+});
+
 test.describe("Search input focus styling", () => {
   test("global search focus outline matches the author filter search input", async ({ page }) => {
     await page.goto("/zukan");
