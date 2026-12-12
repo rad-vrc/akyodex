@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { getAkyoDataFromJSON } from "./akyo-data-json";
+import { getAkyoDataFromJSON, readSyncedCatalog } from "./akyo-data-json";
+import { createHash } from "node:crypto";
+
+test("R2 publication accepts only the exact uploaded bytes for that language", async () => {
+  const text = JSON.stringify({ data: [row("2032", { displaySerial: "0898" })] });
+  const hash = createHash("sha256").update(text).digest("hex");
+  const bucket = { get: async (key: string) =>
+    key === "data/akyo-data-ja.json" ? new Response(text) : null };
+  const [record] = await readSyncedCatalog("ja", hash, bucket);
+  assert.equal(record?.displaySerial, "0898");
+  await assert.rejects(readSyncedCatalog("ja", "0".repeat(64), bucket), /differs/);
+  await assert.rejects(readSyncedCatalog("en", hash, bucket), /Missing R2/);
+  await assert.rejects(readSyncedCatalog("ko", undefined, bucket), /digest/);
+});
 
 function withMockedJson<T>(data: unknown[], run: () => Promise<T>): Promise<T> {
   const originalFetch = globalThis.fetch;

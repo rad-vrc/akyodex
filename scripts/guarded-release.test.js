@@ -11,6 +11,7 @@ const {
   inspectGuardedChanges,
   parseProductionRevision,
   assertProductionUnchanged,
+  assertSyncedCandidate,
   findBuiltFont,
   verifyFontResponse,
   verifyFontStylesheet,
@@ -53,6 +54,23 @@ test('maps each guarded action to the file it must replace', () => {
   for (const invalid of [undefined, '', 'activate', 'upload']) {
     assert.throws(() => requiredFileFor(invalid), /GUARDED_ACTION/);
   }
+});
+
+test('catalog releases require changed JSON, a trusted diff and the exact synced main', (t) => {
+  const r = repository(t);
+  const required = requiredFileFor('activate-catalog');
+  assert.deepEqual(required, ['ja', 'en', 'ko'].map(lang => `data/akyo-data-${lang}.json`));
+  r.write('data/akyo-data-ja.csv');
+  assert.throws(() => inspectGuardedChanges(r.base, r.commit(), required, r.root), /has not changed/);
+  r.write('data/akyo-data-ja.json');
+  const synced = r.commit();
+  assert.ok(inspectGuardedChanges(r.base, synced, required, r.root).includes(required[0]));
+  assertSyncedCandidate(synced, synced, synced);
+  for (const args of [[undefined, synced, synced], [synced, SHA, SHA], [synced, synced, SHA]]) {
+    assert.throws(() => assertSyncedCandidate(...args), /refusing stale/);
+  }
+  r.write('src/app/page.tsx');
+  assert.throws(() => inspectGuardedChanges(r.base, r.commit(), required, r.root), /outside the allow-list/);
 });
 
 test('permits regenerated fonts with catalog sync outputs', (t) => {

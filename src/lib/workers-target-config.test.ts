@@ -213,7 +213,9 @@ test('font activation is guarded, verifies delivery and never changes routes', a
     assert.ok(index > previous, `${command} must exist and run in safety order`);
     previous = index;
   }
-  assert.match(workflow, /needs: prepare-version\s+if:[\s\S]*?github\.ref_name == 'main'[\s\S]*?github\.event_name == 'workflow_dispatch'[\s\S]*?\(inputs\.action == 'activate' \|\| inputs\.action == 'activate-fonts' \|\| inputs\.action == 'activate-colors'\)/);
+  assert.match(workflow, /needs: prepare-version\s+if:[\s\S]*?github\.ref_name == 'main'[\s\S]*?github\.event_name == 'workflow_dispatch'[\s\S]*?\(inputs\.action == 'activate' \|\| inputs\.action == 'activate-fonts' \|\| inputs\.action == 'activate-colors' \|\| inputs\.action == 'activate-catalog'\)/);
+  assert.match(workflow, /CATALOG_SHA: \$\{\{ inputs.catalog-sha \}\}\s+run: node scripts\/guarded-release.js assert-base/);
+  assert.match(workflow, /node scripts\/verify-catalog-publication.js deployed[\s\S]*?npx wrangler rollback/);
   assert.match(workflow, /id: activate-route\s+if: inputs\.action == 'activate'\s+run: npx wrangler triggers deploy/);
   assert.match(workflow, /rollback_args\+=\("\$\{RELEASE_BASE_VERSION\}"\)/);
 
@@ -221,7 +223,10 @@ test('font activation is guarded, verifies delivery and never changes routes', a
   // The helper computes this flag from the successful attempt's staged WOFF2 diff.
   // Real Git retry coverage lives in scripts/sync-catalog-data.test.js.
   assert.match(sync, /id: sync-data\s+run: node scripts\/sync-catalog-data\.js/);
-  assert.match(sync, /if: steps\.sync-data\.outputs\.pushed == 'true'/);
+  assert.match(sync, /if: steps\.sync-data\.outputs\.pushed == 'true' \|\| steps\.publication\.outputs\.refresh == 'true'/);
+  assert.match(sync, /cancel-in-progress: false/);
+  assert.match(sync, /GUARDED_ACTION: activate-catalog/);
+  assert.match(sync, /action=activate-catalog[\s\S]+catalog-sha=\$SYNC_SHA/);
   assert.match(sync, /FONT_CHANGED: \$\{\{ steps\.sync-data\.outputs\.fontChanged \}\}/);
   assert.match(sync, /action=upload\s+if \[ "\$FONT_CHANGED" = "true" \]; then\s+action=activate-fonts/);
 });

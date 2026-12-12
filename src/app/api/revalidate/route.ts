@@ -37,6 +37,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
  */
 
 interface RevalidateRequest {
+  catalogDigests?: Partial<Record<'ja' | 'en' | 'ko', string>>;
   paths?: string[];
   tags?: string[];
   updateKV?: boolean; // Phase 5b: Also update KV cache with fresh data
@@ -194,16 +195,30 @@ export async function POST(request: Request): Promise<Response> {
     if (updateKV) {
       try {
         console.log('[revalidate] Updating KV cache...');
-        const { getAkyoDataFromJSON, getAkyoDataFromJSONIfExists } =
+        const { getAkyoDataFromJSON, getAkyoDataFromJSONIfExists, readSyncedCatalog } =
           await import('@/lib/akyo-data-json');
         const { updateKVCacheAll } = await import('@/lib/akyo-data-kv');
 
-        // Fetch fresh data from JSON for all languages (ko is optional)
-        const [dataJa, dataEn, dataKo] = await Promise.all([
-          getAkyoDataFromJSON('ja'),
-          getAkyoDataFromJSON('en'),
-          getAkyoDataFromJSONIfExists('ko'),
-        ]);
+        // Verify all three uploads before the first KV write. Older callers can
+        // still request a best-effort refresh without supplying release digests.
+        const digests = body.catalogDigests;
+        const [dataJa, dataEn, dataKo] = await (async () => {
+          if (digests === undefined) {
+            return Promise.all([
+              getAkyoDataFromJSON('ja'),
+              getAkyoDataFromJSON('en'),
+              getAkyoDataFromJSONIfExists('ko'),
+            ]);
+          }
+          const { getCloudflareContext } = await import('@opennextjs/cloudflare');
+          const bucket = getCloudflareContext().env.AKYO_BUCKET;
+          if (!bucket) throw new Error('Missing R2 catalog binding');
+          return Promise.all([
+            readSyncedCatalog('ja', digests.ja, bucket),
+            readSyncedCatalog('en', digests.en, bucket),
+            readSyncedCatalog('ko', digests.ko, bucket),
+          ]);
+        })();
 
         if (!dataKo) {
           console.warn('[revalidate] Korean JSON data not available on CDN, skipping ko KV update');
