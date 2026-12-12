@@ -82,6 +82,18 @@ test("reconcileFavoriteOverride stores only differences from the persisted favor
   );
 });
 
+test("favorite changes preserve the identity of unrelated visible cards", () => {
+  const unchanged = { id: "0001", isFavorite: false };
+  const changed = { id: "0002", isFavorite: false };
+  const result = syncFavoriteCollections?.({
+    data: [unchanged, changed], filteredData: [unchanged, changed], favoriteIds: ["0002"],
+  });
+  assert.equal(result?.nextData[0], unchanged);
+  assert.equal(result?.nextFilteredData[0], unchanged);
+  assert.equal(result?.nextFilteredData[1]?.isFavorite, true);
+  assert.equal(changed.isFavorite, false);
+});
+
 test("syncFavoriteCollections updates data and filtered views from the same effective favorites", () => {
   assert.equal(typeof syncFavoriteCollections, "function");
 

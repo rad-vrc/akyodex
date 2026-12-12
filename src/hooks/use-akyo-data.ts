@@ -352,10 +352,10 @@ export function syncFavoriteCollections<T extends { id: string; isFavorite?: boo
   const { data, filteredData, favoriteIds } = args;
   const favoritesSet = new Set(normalizeFavoriteIds(favoriteIds));
   const applyFavoriteFlags = (items: readonly T[]) =>
-    items.map((item) => ({
-      ...item,
-      isFavorite: favoritesSet.has(item.id),
-    }));
+    items.map((item) => {
+      const isFavorite = favoritesSet.has(item.id);
+      return item.isFavorite === isFavorite ? item : { ...item, isFavorite };
+    });
 
   return {
     nextData: applyFavoriteFlags(data),

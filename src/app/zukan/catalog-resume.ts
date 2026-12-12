@@ -16,7 +16,7 @@ export const CATALOG_RESUME_MIN_INTERVAL_MS = 30_000;
 
 export type CatalogResumeTrigger =
   | { type: "pageshow"; persisted: boolean }
-  | { type: "visibilitychange"; visibilityState: DocumentVisibilityState };
+  | { type: "visibilitychange" | "online"; visibilityState: DocumentVisibilityState };
 
 export interface CatalogResumeState {
   /** 完全版カタログが適用済みか。済んでいれば取り直す理由は無い */
@@ -35,7 +35,7 @@ export interface CatalogResumeState {
  *
  * `pageshow` は bfcache から戻ったとき（`persisted`）だけを見る。通常の読み込みでも
  * 発火するが、そちらは初回の取得が走るので二重に投げない。
- * `visibilitychange` は表示に戻ったときだけ見る。隠れる側では何もしない。
+ * 通信復帰も表示中に限る。非表示ならタブに戻るまで待つ。
  */
 export function shouldResumeCatalogLoad(
   trigger: CatalogResumeTrigger,

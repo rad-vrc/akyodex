@@ -19,6 +19,43 @@ test.describe("Filter panel responsive defaults", () => {
     await expect(toggleButton).toBeVisible();
     await expect(toggleButton).toHaveAttribute("aria-expanded", "false");
     await expect(filterPanel).toBeHidden();
+    await expect(page.locator("input.search-input")).toBeEnabled();
+    await expect(filterPanel.locator("button")).toHaveCount(0);
+    await toggleButton.click();
+    const search = filterPanel.locator("input[type=text]").first();
+    await search.fill("PC");
+    await page.locator('[aria-controls="zukan-filter-panel"]').click();
+    await expect(filterPanel).toBeHidden();
+    await toggleButton.click();
+    await expect(search).toHaveValue("PC");
+  });
+});
+
+test.describe("Offline filter access", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, serviceWorkers: "block" });
+
+  test("first mobile expansion works offline without losing the catalog search", async ({ page, context }) => {
+    await page.goto("/zukan");
+    const search = page.locator("input.search-input");
+    const toggle = page.locator('[aria-controls="zukan-filter-panel"]');
+    const panel = page.locator("#zukan-filter-panel");
+    await expect(search).toBeEnabled();
+    await search.fill("Akyo");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(panel.locator("button")).toHaveCount(0);
+
+    await context.setOffline(true);
+    await toggle.click();
+    const categorySearch = panel.locator("input[type=text]").first();
+    await expect(categorySearch).toBeVisible();
+    await categorySearch.fill("PC");
+    await expect(search).toHaveValue("Akyo");
+    await expect(page.locator("article.akyo-card").first()).toBeVisible();
+
+    await context.setOffline(false);
+    await toggle.click();
+    await toggle.click();
+    await expect(categorySearch).toHaveValue("PC");
   });
 });
 

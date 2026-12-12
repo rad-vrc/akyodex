@@ -903,7 +903,7 @@ Registration-time uploads in `AKYO_BUCKET` are neither read nor overwritten.
 - A new world/size/format's first request still needs the live fetch. R2 metadata
   and body reads each have a one-second fallback deadline; live HTML plus image
   headers/body share twenty seconds. Only nonempty images up to 4 MiB are accepted.
-- Browser HTTP freshness is at most one hour (stale responses: one minute).
+- Browser HTTP freshness is at most one day, capped at the remaining 30-day refresh interval (stale responses: one minute).
   Service Worker image SWR also handles this route, but refuses undated or
   37-day-old world entries. `X-World-Image-Fetched-At` retains the acquisition
   time; `X-World-Image-Cache` reports HIT / STALE / MISS / BYPASS.

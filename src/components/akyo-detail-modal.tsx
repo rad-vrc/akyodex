@@ -379,10 +379,8 @@ export function AkyoDetailModal({
                     <div className="bg-blue-50 rounded-lg p-4">
                       <a
                         href={safeSourceUrl}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleVRChatOpen();
-                        }}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="text-blue-600 hover:text-blue-800 focus-visible:text-blue-800 text-sm underline decoration-1 underline-offset-2 break-all cursor-pointer"
                       >
                         <IconExternalLink size="w-3.5 h-3.5" className="mr-1" />

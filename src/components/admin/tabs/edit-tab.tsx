@@ -14,7 +14,7 @@ import { generateBlurDataURL } from '@/lib/blur-data-url';
 import { buildAvatarImageUrl } from '@/lib/vrchat-utils';
 import type { AdminRole, AkyoData, AkyoEntryType } from '@/types/akyo';
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { EditModal } from '../edit-modal';
 
 interface EditTabProps {
@@ -32,6 +32,101 @@ interface EditTabProps {
   /** カテゴリを作ったとき。共有の一覧を取り直さないと他のタブが古いままになる */
   onCategoriesChanged?: () => void;
 }
+
+const EditRow = memo(function EditRow({
+  akyo, isPending, busy, hasPending, userRole, handleEdit, handleDelete, onDiscard,
+}: {
+  akyo: AkyoData;
+  isPending: boolean;
+  busy: boolean;
+  hasPending: boolean;
+  userRole: AdminRole;
+  handleEdit: (akyo: AkyoData) => void;
+  handleDelete: (akyo: AkyoData) => void;
+  onDiscard: (id: string) => void;
+}) {
+  return (
+    <tr className="hover:bg-gray-50">
+      {/* 画像 */}
+      <td className="px-4 py-3">
+        <Image
+          src={buildAvatarImageUrl(akyo.id, getAkyoSourceUrl(akyo), 64)}
+          alt={akyo.avatarName || akyo.nickname}
+          width={48}
+          height={48}
+          className="w-12 h-12 object-cover rounded"
+          unoptimized
+          placeholder="blur"
+          blurDataURL={generateBlurDataURL(akyo.id)}
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = '/images/placeholder.webp';
+          }}
+        />
+      </td>
+
+      {/* ID */}
+      <td className="px-4 py-3 font-mono text-sm">
+        #{akyo.id}
+      </td>
+
+      {/* 通称 */}
+      <td className="px-4 py-3">
+        <div className="font-medium text-gray-900">
+          {akyo.nickname || '-'}
+        </div>
+        {isPending && <span className="text-xs font-medium text-amber-700">更新保留中</span>}
+      </td>
+
+      {/* アバター名 */}
+      <td className="px-4 py-3">
+        <div className="text-sm text-gray-900">
+          {akyo.avatarName}
+        </div>
+      </td>
+
+      {/* 作者 */}
+      <td className="px-4 py-3 text-sm text-gray-600">
+        {akyo.creator}
+      </td>
+
+      {/* 操作 */}
+      <td className="whitespace-nowrap px-4 py-3 text-center">
+        <div className="flex items-center justify-center gap-2">
+          <button
+            onClick={() => handleEdit(akyo)}
+            disabled={busy}
+            className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <IconEdit size="w-3.5 h-3.5" className="mr-1" />
+            編集
+          </button>
+          {isPending && (
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={`#${akyo.id} の保留を取り消す`}
+              title="保留を取り消す"
+              className="p-2 text-gray-600 hover:bg-gray-100 rounded"
+              onClick={() => onDiscard(akyo.id)}
+            ><IconClose size="w-4 h-4" /></button>
+          )}
+          {userRole === 'owner' && (
+            <button
+              onClick={() => handleDelete(akyo)}
+              disabled={busy || hasPending}
+              title={hasPending ? '保留中の更新を反映または取り消してから削除してください' : undefined}
+              className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <IconTrash size="w-3.5 h-3.5" className="mr-1" />
+              削除
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+});
 
 interface SavedAkyoUpdate {
   data: AkyoData;
@@ -243,7 +338,7 @@ export function EditTab({ userRole, akyoData, attributes, onDataChange, onPendin
     setLatestMode(value => !value);
   };
 
-  const handleEdit = (akyo: AkyoData) => {
+  const handleEdit = useCallback((akyo: AkyoData) => {
     if (refreshController.current || submittingRef.current) return;
     if (blockedIds?.has(akyo.id)) {
       alert(`#${akyo.id} はカテゴリタブで保留中です。\n先にそちらを反映または取り消してください。`);
@@ -251,9 +346,17 @@ export function EditTab({ userRole, akyoData, attributes, onDataChange, onPendin
     }
     setSelectedAkyo(akyo);
     setShowEditModal(true);
-  };
+  }, [blockedIds]);
 
-  const handleDelete = async (akyo: AkyoData) => {
+  const handleDiscard = useCallback((id: string) => {
+    setPending((previous) => {
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
+  }, []);
+
+  const handleDelete = useCallback(async (akyo: AkyoData) => {
     if (refreshController.current || submittingRef.current) return;
     if (!confirm(
       `本当に削除しますか？\n\n` +
@@ -298,7 +401,7 @@ export function EditTab({ userRole, akyoData, attributes, onDataChange, onPendin
         '\n\nもう一度お試しください。'
       );
     }
-  };
+  }, [onDataChange]);
 
   return (
     <div>
@@ -407,89 +510,17 @@ export function EditTab({ userRole, akyoData, attributes, onDataChange, onPendin
                 </tr>
               ) : (
                 filteredData.map((akyo) => (
-                  <tr key={akyo.id} className="hover:bg-gray-50">
-                    {/* 画像 */}
-                    <td className="px-4 py-3">
-                      <Image
-                        src={buildAvatarImageUrl(akyo.id, getAkyoSourceUrl(akyo), 64)}
-                        alt={akyo.avatarName || akyo.nickname}
-                        width={48}
-                        height={48}
-                        className="w-12 h-12 object-cover rounded"
-                        unoptimized
-                        placeholder="blur"
-                        blurDataURL={generateBlurDataURL(akyo.id)}
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.src = '/images/placeholder.webp';
-                        }}
-                      />
-                    </td>
-
-                    {/* ID */}
-                    <td className="px-4 py-3 font-mono text-sm">
-                      #{akyo.id}
-                    </td>
-
-                    {/* 通称 */}
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">
-                        {akyo.nickname || '-'}
-                      </div>
-                      {pending[akyo.id] && <span className="text-xs font-medium text-amber-700">更新保留中</span>}
-                    </td>
-
-                    {/* アバター名 */}
-                    <td className="px-4 py-3">
-                      <div className="text-sm text-gray-900">
-                        {akyo.avatarName}
-                      </div>
-                    </td>
-
-                    {/* 作者 */}
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {akyo.creator}
-                    </td>
-
-                    {/* 操作 */}
-                    <td className="whitespace-nowrap px-4 py-3 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          onClick={() => handleEdit(akyo)}
-                          disabled={submitting || refreshing}
-                          className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <IconEdit size="w-3.5 h-3.5" className="mr-1" />
-                          編集
-                        </button>
-                        {pending[akyo.id] && (
-                          <button
-                            type="button"
-                            disabled={submitting || refreshing}
-                            aria-label={`#${akyo.id} の保留を取り消す`}
-                            title="保留を取り消す"
-                            className="p-2 text-gray-600 hover:bg-gray-100 rounded"
-                            onClick={() => setPending((previous) => {
-                              const next = { ...previous };
-                              delete next[akyo.id];
-                              return next;
-                            })}
-                          ><IconClose size="w-4 h-4" /></button>
-                        )}
-                        {userRole === 'owner' && (
-                          <button
-                            onClick={() => handleDelete(akyo)}
-                            disabled={submitting || refreshing || pendingCount > 0}
-                            title={pendingCount ? '保留中の更新を反映または取り消してから削除してください' : undefined}
-                            className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            <IconTrash size="w-3.5 h-3.5" className="mr-1" />
-                            削除
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                  <EditRow
+                    key={akyo.id}
+                    akyo={akyo}
+                    isPending={!!pending[akyo.id]}
+                    busy={submitting || refreshing}
+                    hasPending={pendingCount > 0}
+                    userRole={userRole}
+                    handleEdit={handleEdit}
+                    handleDelete={handleDelete}
+                    onDiscard={handleDiscard}
+                  />
                 ))
               )}
             </tbody>

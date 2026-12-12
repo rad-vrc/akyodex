@@ -75,6 +75,29 @@ export interface NavigationPerformanceLike {
   getEntriesByType(type: string): readonly unknown[];
 }
 
+// Snapshot only completed image requests still in the resource timing buffer.
+// Never attach URLs, query parameters, or individual catalog IDs to an issue.
+export function thumbnailTimingSummary(entries: readonly PerformanceEntry[], origin: string) {
+  const totals = {
+    avatar: { count: 0, max_ms: 0, total_ms: 0 },
+    world: { count: 0, max_ms: 0, total_ms: 0 },
+  };
+  for (const entry of entries) {
+    if (!("initiatorType" in entry) || entry.initiatorType !== "img" ||
+        !Number.isFinite(entry.duration) || entry.duration < 0) continue;
+    const path = entry.name.split("?", 1)[0];
+    const group = path === origin + "/api/avatar-image" ? totals.avatar
+      : path === origin + "/api/vrc-world-image" ? totals.world : null;
+    if (!group) continue;
+    group.count++;
+    group.max_ms = Math.max(group.max_ms, Math.round(entry.duration));
+    group.total_ms += entry.duration;
+  }
+  if (!totals.avatar.count && !totals.world.count) return undefined;
+  for (const group of Object.values(totals)) group.total_ms = Math.round(group.total_ms);
+  return totals;
+}
+
 const CORE_WEB_VITAL_DISTRIBUTIONS: Record<
   string,
   Pick<WebVitalDistribution, "name" | "unit">

@@ -25,15 +25,35 @@ test("both image cache write paths reject redirected responses", () => {
     serviceWorkerSource,
     /function isCacheableImageResponse\(response\)[\s\S]*response\.ok[\s\S]*!response\.redirected/,
   );
+});
 
-  const guardedWrites = serviceWorkerSource.match(
-    /if \(isCacheableImageResponse\((?:resp|networkResponse)\)\) \{\s*await cache\.put\(request, (?:resp|networkResponse)\.clone\(\)\);/g,
-  );
-  assert.equal(
-    guardedWrites?.length,
-    2,
-    "initial fetch and stale-while-revalidate must both guard cache.put",
-  );
+test("image delivery does not wait for Cache Storage and both paths reject redirects", async () => {
+  for (const warm of [false, true]) {
+    for (const redirected of [false, true]) {
+      const tasks: Promise<unknown>[] = [];
+      let writes = 0;
+      let rejectWrite!: (reason: Error) => void;
+      const image = new Response('live');
+      Object.defineProperties(image, {
+        url: { value: 'https://akyodex.com/api/avatar-image?id=1' },
+        redirected: { value: redirected },
+      });
+      const context = {
+        URL, Response, Date, fetch: async () => image,
+        self: { addEventListener() {} },
+        caches: { open: async () => ({
+          match: async () => warm ? new Response('saved') : undefined,
+          put: () => { writes++; return new Promise<void>((_, reject) => { rejectWrite = reject; }); },
+        }) },
+      };
+      const handle = runInNewContext(serviceWorkerSource + "\nhandleImageRequest", context);
+      const response: Response = await handle({ waitUntil: (task: Promise<unknown>) => tasks.push(task) }, new Request(image.url));
+      assert.equal(await response.text(), warm ? 'saved' : 'live');
+      assert.equal(writes, redirected ? 0 : 1);
+      if (!redirected) rejectWrite(new Error('quota exceeded'));
+      await Promise.all(tasks);
+    }
+  }
 });
 
 test("avatar image route returns a non-success response instead of redirecting to the placeholder", () => {

@@ -7,6 +7,7 @@ import {
 import {
   createWebVitalDistribution,
   createInpDiagnostics,
+  thumbnailTimingSummary,
   getWorkerVersionFromNavigation,
 } from '@/lib/web-vitals-reporting';
 import { useReportWebVitals } from 'next/web-vitals';
@@ -44,6 +45,9 @@ const reportWebVitals: ReportWebVitalsCallback = (metric) => {
   }
 
   if (metric.rating === 'poor') {
+    const thumbnails = window.location.pathname === '/zukan'
+      ? thumbnailTimingSummary(performance.getEntriesByType('resource'), window.location.origin)
+      : undefined;
     captureMessageSafely(`Web Vitals degraded: ${metric.name}`, {
       level: 'warning',
       tags: {
@@ -56,6 +60,7 @@ const reportWebVitals: ReportWebVitalsCallback = (metric) => {
         navigationType: metric.navigationType,
         ...(workerVersion ? { workerVersion } : {}),
         ...createInpDiagnostics(metric),
+        ...(thumbnails ? { thumbnail_requests: thumbnails } : {}),
       },
     });
   }

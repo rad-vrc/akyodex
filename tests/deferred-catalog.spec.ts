@@ -16,6 +16,10 @@ function readCatalog(language: "ja" | "en" | "ko"): CatalogFixture {
 }
 
 const catalog = readCatalog("ja");
+const originComment = catalog.data.find((item) => item.id === "0001")?.comment;
+if (typeof originComment !== "string" || !originComment.trim()) {
+  throw new Error("Expected a non-empty comment on the origin card");
+}
 
 function waitForApiRoute(page: Page, language = "ja"): Promise<Route> {
   return new Promise((resolve) => {
@@ -66,7 +70,7 @@ test.describe("Complete catalog loading", () => {
     await firstCard.locator(".detail-button").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("すべてのはじまり", { exact: true })).toBeVisible();
+    await expect(dialog.getByText(originComment, { exact: true })).toBeVisible();
     await expect(dialog.getByText("VRChat アバターURL", { exact: true })).toBeVisible();
     await expect(dialog.getByRole("button", { name: "VRChatで見る" })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -372,6 +376,21 @@ test.describe("Complete catalog loading", () => {
     await expect(page.getByRole("button", { name: /再試行/ })).toHaveCount(0);
   });
 
+  test("retries a failed catalog once when connectivity returns", async ({ page }) => {
+    let attempts = 0;
+    await page.route("**/api/catalog/ja", route => ++attempts === 1
+      ? route.abort("failed") : route.fulfill({ json: { data: catalog.data } }));
+    await page.route("**/catalog/catalog-v1-ja.json", route => route.abort("failed"));
+    await page.goto("/zukan");
+    await expect(page.getByRole("button", { name: /再試行/ })).toBeVisible();
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event("online"));
+      window.dispatchEvent(new Event("online"));
+    });
+    await expect(page.locator("input.search-input")).toBeEnabled();
+    expect(attempts).toBe(2);
+  });
+
   test("keeps complete initial cards and retries after all sources fail", async ({
     page,
   }) => {
@@ -401,7 +420,7 @@ test.describe("Complete catalog loading", () => {
 
     await page.locator("article.akyo-card").first().locator(".detail-button").click();
     await expect(
-      page.getByRole("dialog").getByText("すべてのはじまり", { exact: true }),
+      page.getByRole("dialog").getByText(originComment, { exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("dialog").getByRole("button", { name: "VRChatで見る" }),
@@ -445,6 +464,7 @@ test.describe("Complete catalog loading", () => {
       await page.goto("/zukan");
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator("input.search-input")).toBeEnabled();
+      await page.locator('[aria-controls="zukan-filter-panel"]').click();
       await expect(page.locator("#zukan-filter-panel > fieldset")).toBeEnabled();
       await expect.poll(() => requestedLanguages.includes(language)).toBe(true);
       expect(

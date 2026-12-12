@@ -398,15 +398,18 @@ async function handleImageRequest(event, request) {
   // Match the server's 30-day recheck interval plus seven-day failure grace.
   const usable = !isWorld || (fetchedAt > 0 && worldAge >= 0 && worldAge < 37 * 24 * 60 * 60 * 1000);
 
+  // A full Cache Storage must not hold up (or replace) a successful image.
+  const save = async (response) => {
+    if (isCacheableImageResponse(response)) {
+      await cache.put(request, response.clone());
+    }
+  };
+
   // If we have cache, return it immediately and refresh in background
   if (cached && usable) {
     event.waitUntil(
       fetch(request)
-        .then(async (resp) => {
-          if (isCacheableImageResponse(resp)) {
-            await cache.put(request, resp.clone());
-          }
-        })
+        .then(save)
         .catch(() => {})
     );
     return cached;
@@ -415,10 +418,7 @@ async function handleImageRequest(event, request) {
   // No cache → hit network, return a non-cacheable 503 on network failure
   try {
     const resp = await fetch(request);
-    if (isCacheableImageResponse(resp)) {
-      await cache.put(request, resp.clone());
-      return resp;
-    }
+    event.waitUntil(save(resp).catch(() => {}));
     return resp;
   } catch (e) {
     console.log('[SW] Image fetch failed:', e?.message || e);

@@ -12,6 +12,15 @@ const STALLED = {
   msSinceLastResume: Number.POSITIVE_INFINITY,
 };
 
+test("online resumes only a stalled, visible, incomplete catalog outside cooldown", () => {
+  const online = { type: "online", visibilityState: "visible" } as const;
+  assert.equal(shouldResumeCatalogLoad(online, STALLED), true);
+  assert.equal(shouldResumeCatalogLoad({ ...online, visibilityState: "hidden" }, STALLED), false);
+  assert.equal(shouldResumeCatalogLoad(online, { ...STALLED, stalled: false }), false);
+  assert.equal(shouldResumeCatalogLoad(online, { ...STALLED, datasetComplete: true }), false);
+  assert.equal(shouldResumeCatalogLoad(online, { ...STALLED, msSinceLastResume: 1 }), false);
+});
+
 test("bfcache から戻って取得が止まっていれば取り直す", () => {
   assert.equal(
     shouldResumeCatalogLoad({ type: "pageshow", persisted: true }, STALLED),

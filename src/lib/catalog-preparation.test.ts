@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   applyFavoritesToPreparedCatalog,
   haveSameCatalogItemReferences,
+  normalizeCatalogSearchValue,
   prepareCatalogItemsInChunks,
 } from "./catalog-preparation";
 import type { AkyoData } from "@/types/akyo";
@@ -27,6 +28,14 @@ function createAkyo(id: string, overrides: Partial<AkyoData> = {}): AkyoData {
     ...overrides,
   };
 }
+
+test("search keeps mixed kana variants and avoids duplicate index entries", () => {
+  assert.deepEqual(normalizeCatalogSearchValue("  Akyoカ\u3099ね  "), ["akyoガね", "akyoがね", "akyoガネ"]);
+  assert.deepEqual(normalizeCatalogSearchValue("ABC한글"), ["abc한글"]);
+  assert.deepEqual(normalizeCatalogSearchValue("   "), []);
+  assert.deepEqual(normalizeCatalogSearchValue("ネコ"), ["ネコ", "ねこ"]);
+  assert.deepEqual(normalizeCatalogSearchValue("ねこ"), ["ねこ", "ネコ"]);
+});
 
 test("prepareCatalogItemsInChunks builds exact filter indexes while yielding between long slices", async () => {
   const items = Array.from({ length: 6 }, (_, index) =>
