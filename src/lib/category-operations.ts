@@ -140,6 +140,22 @@ export function ensureCategoryAncestors(value: string): string {
   return complete.every((token) => carried.has(token)) ? value : complete.join(',');
 }
 
+export const ACHROMATIC = '色/無彩色系';
+
+export function requiresAchromatic(tokens: string[]): boolean {
+  return tokens.includes('色/白色系') || tokens.includes('色/黒色系');
+}
+
+// One-way implication: gray can carry the achromatic tag on its own.
+export function withRequiredColors(tokens: string[]): string[] {
+  return requiresAchromatic(tokens) && !tokens.includes(ACHROMATIC) ? [...tokens, ACHROMATIC] : tokens;
+}
+
+// Use on the final row, never on the original conflict-detection snapshot.
+export function normalizeEntryCategories(value: string): string {
+  return withRequiredColors(withAncestors(splitCategoryCell(value))).join(',');
+}
+
 /**
  * Add `path` to a selection together with the ancestors it still lacks.
  *
@@ -154,7 +170,7 @@ export function selectCategoryPath(selected: string[], path: string): string[] {
     const ancestor = parts.slice(0, depth).join('/');
     if (!next.includes(ancestor)) next.push(ancestor);
   }
-  return next;
+  return withRequiredColors(next);
 }
 
 /**
@@ -164,6 +180,7 @@ export function selectCategoryPath(selected: string[], path: string): string[] {
  */
 export function toggleCategoryPath(selected: string[], path: string): string[] {
   if (selected.includes(path)) {
+    if (path === ACHROMATIC && requiresAchromatic(selected)) return selected;
     return selected.filter((token) => !isSelfOrDescendant(token, path));
   }
   return selectCategoryPath(selected, path);
@@ -562,6 +579,12 @@ function rewriteRecords(dataset: CategoryDataset, from: string, to: string | nul
       return to === null ? [] : [replacePathPrefix(token, from, to)];
     });
     const next = withAncestors(rewritten);
+    if (requiresAchromatic(next) && !next.includes(ACHROMATIC)) {
+      if (from === ACHROMATIC || !categoryExists(dataset, ACHROMATIC)) {
+        throw new CategoryOperationError('白色系・黒色系を使用する場合は「色/無彩色系」が必要です。');
+      }
+      next.push(ACHROMATIC);
+    }
     if (!sameTokens(tokens, next)) changedRows += 1;
     record[column] = next.join(',');
   }

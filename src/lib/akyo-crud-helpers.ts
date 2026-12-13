@@ -22,7 +22,7 @@ import {
     type AkyoCsvSnapshot,
 } from './akyo-csv-snapshot';
 import { ensureBoothCategories } from './booth-url';
-import { ensureCategoryAncestors } from './category-operations';
+import { normalizeEntryCategories } from './category-operations';
 import {
     createAkyoRecord,
     filterOutRecordById,
@@ -108,7 +108,7 @@ export function prepareAkyoUpdate(
     if (!existingRecord) throw new Error(`ID: ${form.id} が見つかりませんでした`);
     const isBoothOnly = !form.sourceUrl && !!form.boothUrl;
     const entryType = isBoothOnly ? undefined : form.entryType === 'world' ? 'world' : 'avatar';
-    const category = ensureCategoryAncestors(
+    const category = normalizeEntryCategories(
         entryType ? normalizeCategoryFieldForEntryType(form.category, entryType) : form.category,
     );
     const recordData: RecordData = {
@@ -227,7 +227,7 @@ export async function processAkyoCRUD(
         const normalizedEntryType: 'avatar' | 'world' | '' = isBoothOnly ? '' : (entryType === 'world' ? 'world' : 'avatar');
         // 子だけを持つ行はカードでは正しく見えるのに「色」の絞り込みから消える。画面が
         // 親を足し忘れても行の形が崩れないよう、検査と書き込みの両方でここを通す
-        const submittedCategory = ensureCategoryAncestors(category || attributes);
+        const submittedCategory = normalizeEntryCategories(category || attributes);
         const normalizedCategory = normalizedEntryType
             ? normalizeCategoryFieldForEntryType(
                 submittedCategory,

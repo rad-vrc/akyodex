@@ -44,6 +44,23 @@ function form(overrides: Partial<AkyoFormData> = {}): AkyoFormData {
   } as AkyoFormData;
 }
 
+for (const operation of ['add', 'update'] as const) {
+  test(`${operation} validates and writes the implied color exactly once`, async () => {
+    const colors = new Set(['色', '色/白色系']);
+    const f = fixture(colors);
+    const id = operation === 'add' ? '0003' : '0001';
+    const input = form({ id, displaySerial: id, category: '色/白色系、色/白色系' });
+    const rejected = await processAkyoCRUD(operation, input, f.dependencies);
+    assert.equal(rejected.status, 400);
+    assert.match((await rejected.json()).error, /無彩色系/);
+    assert.equal(f.commits.length, 0);
+    colors.add('色/無彩色系');
+    assert.equal((await processAkyoCRUD(operation, input, f.dependencies)).status, 200);
+    const saved = f.commits[0].dataRecords.find(row => row[0] === id);
+    assert.equal(saved?.[header.indexOf('Category')], '色,色/白色系,色/無彩色系');
+  });
+}
+
 test('registering with a category no row carries and the registry does not know is refused', async () => {
   const f = fixture();
   const response = await processAkyoCRUD('add', form({ category: '動物,消えたカテゴリ' }), f.dependencies);

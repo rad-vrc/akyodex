@@ -14,7 +14,7 @@
  */
 
 import { EDIT_FIELD_NAMES, getAkyoEditFields, sameAkyoEditFields, type AkyoEditFields, type PendingAkyoUpdate } from './akyo-edit-fields';
-import { isSelfOrDescendant, splitCategoryCell, withAncestors } from './category-operations';
+import { isSelfOrDescendant, splitCategoryCell, withAncestors, withRequiredColors } from './category-operations';
 import type { AkyoData } from '@/types/akyo';
 
 /** 付ける（既定）か、外すか。押したカードの状態では決めない */
@@ -31,9 +31,9 @@ export function applyCategories(
 ): string[] {
   if (selected.length === 0) return tokens;
   if (mode === 'detach') {
-    return tokens.filter((token) => !selected.some((path) => isSelfOrDescendant(token, path)));
+    return withRequiredColors(tokens.filter((token) => !selected.some((path) => isSelfOrDescendant(token, path))));
   }
-  return withAncestors([...tokens, ...selected]);
+  return withRequiredColors(withAncestors([...tokens, ...selected]));
 }
 
 /**

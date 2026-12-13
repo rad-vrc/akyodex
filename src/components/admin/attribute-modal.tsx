@@ -4,7 +4,7 @@ import { IconCheckCircle, IconCircle, IconClose, IconPlusCircle, IconSearch, Ico
 import { isComposingKeyboardEvent, useModalDialog } from '@/hooks/use-modal-dialog';
 import { compareCategories } from '@/lib/akyo-data-helpers';
 import { findCreateBlocker, planCategoryCreateLevels } from '@/lib/category-create-levels';
-import { selectCategoryPath, toggleCategoryPath } from '@/lib/category-operations';
+import { ACHROMATIC, requiresAchromatic, selectCategoryPath, toggleCategoryPath, withRequiredColors } from '@/lib/category-operations';
 import { useState, useEffect, useRef } from 'react';
 
 interface AttributeModalProps {
@@ -63,7 +63,7 @@ export function AttributeModal({
   useEffect(() => {
     if (isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedAttributes([...currentAttributes]);
+      setSelectedAttributes(withRequiredColors([...currentAttributes]));
     }
   }, [isOpen, currentAttributes]);
 
@@ -401,12 +401,15 @@ export function AttributeModal({
                 <div className={gridColumnClass}>
                   {filteredAttributes.map((attr) => {
                     const isSelected = selectedAttributes.includes(attr);
+                    const required = attr === ACHROMATIC && requiresAchromatic(selectedAttributes);
                     return (
                       <button
                         key={attr}
                         type="button"
+                        disabled={required}
+                        title={required ? '白色系・黒色系を選択中は無彩色系が必要です' : undefined}
                         onClick={() => handleToggleAttribute(attr)}
-                        className={`px-4 py-2 rounded-lg text-left transition-all ${
+                        className={`px-4 py-2 rounded-lg text-left transition-all disabled:cursor-not-allowed disabled:opacity-70 ${
                           isSelected
                             ? 'bg-green-100 border-2 border-green-500 text-green-800 font-semibold'
                             : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'

@@ -361,6 +361,20 @@ test('category-only avatar/world/BOOTH edits preserve every other CSV column in 
 
 // 一括側も同じ形に揃える。画面が親を足し忘れた行を通すと、カードでは正しく見えるのに
 // 絞り込み（完全一致）から消えるという、気付けない壊れ方をする
+test('batch validates implied achromatic before writing any rows', async () => {
+  const colors = new Set(['色', '色/黒色系']);
+  const f = fixture(colors);
+  f.updates[1].changes.category = '色/黒色系';
+  const rejected = await processAkyoBatchUpdate(f.updates, f.dependencies);
+  assert.equal(rejected.status, 400);
+  assert.match((await rejected.json()).error, /無彩色系/);
+  assert.equal(f.commits.length, 0);
+  colors.add('色/無彩色系');
+  const response = await processAkyoBatchUpdate(f.updates, f.dependencies);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).data[1].category, '色,色/黒色系,色/無彩色系');
+});
+
 test('a child submitted without its parent is written with the ancestors filled in', async () => {
   const f = fixture(new Set(['動物/うま']));
   f.updates[0].changes.category = '動物/うま';

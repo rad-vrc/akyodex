@@ -63,6 +63,30 @@ test('withAncestors: inserts missing ancestors before the token and drops duplic
   assert.deepEqual(withAncestors(['乗り物/うま/ポニー', '乗り物', '動物']), ['乗り物', '乗り物/うま', '乗り物/うま/ポニー', '動物']);
 });
 
+test('white and black require achromatic while gray can stand alone', () => {
+  const white = toggleCategoryPath([], '色/白色系');
+  assert.deepEqual(white, ['色', '色/白色系', '色/無彩色系']);
+  const both = selectCategoryPath(white, '色/黒色系');
+  assert.deepEqual(both, [...white, '色/黒色系']);
+  assert.deepEqual(toggleCategoryPath(both, '色/無彩色系'), both);
+  assert.deepEqual(toggleCategoryPath(white, '色/白色系'), ['色', '色/無彩色系']);
+  assert.deepEqual(toggleCategoryPath(both, '色'), []);
+  assert.deepEqual(toggleCategoryPath(['色', '色/無彩色系'], '色/無彩色系'), ['色']);
+  assert.deepEqual(selectCategoryPath([], '別/白色系'), ['別', '別/白色系']);
+});
+
+test('taxonomy changes cannot orphan white or black and merging into white adds achromatic', () => {
+  const d = dataset();
+  d.records.push(row('0007', '色,色/白色系,色/無彩色系'), row('0008', '色,色/薄白'));
+  d.translations['色/白色系'] = { en: 'Color/White Tones', ko: '색상/흰색 계열' };
+  assert.throws(() => deleteCategory(d, { path: '色/無彩色系' }), /無彩色系/);
+  assert.throws(() => renameCategory(d, {
+    from: '色/無彩色系', to: '色/灰色系', en: 'Gray', ko: '회색',
+  }), /無彩色系/);
+  const result = mergeCategory(d, { from: '色/薄白', into: '色/白色系' });
+  assert.equal(categoriesOf(result.dataset.records, '0008'), '色,色/白色系,色/無彩色系');
+});
+
 test('ensureCategoryAncestors: completes a cell, leaves a complete one byte-for-byte', () => {
   assert.equal(ensureCategoryAncestors('色/紫色系'), '色,色/紫色系');
   assert.equal(ensureCategoryAncestors('動物,色/紫色系/薄紫'), '動物,色,色/紫色系,色/紫色系/薄紫');
