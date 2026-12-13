@@ -5,6 +5,7 @@ import { IconSave } from '@/components/icons';
 import { SearchBar } from '@/components/search-bar';
 import { MAX_BATCH_UPDATES, applyAkyoEditFields, type AkyoEditFields, type PendingAkyoUpdate } from '@/lib/akyo-edit-fields';
 import { applyCategories, categoriesOf, changesUnderMode, hasAllCategories, stageCategoryUpdate, type CategoryAssignMode } from '@/lib/category-assignment';
+import { ACHROMATIC } from '@/lib/category-operations';
 import type { AkyoData } from '@/types/akyo';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -255,6 +256,11 @@ export function CategoryAssignPanel({
           : 'カードを押すと、選択中のカテゴリをまとめて外します（親を外すと配下も外れます）。一部だけ持つ Akyo も押せて、その分だけ外れます。一つも持たない Akyo は押せません。'}
         保留中のカードをもう一度押すと、その変更だけ取り消します。 該当 {matching.size} 件 / 全 {akyoData.length} 件
       </p>
+      {mode === 'detach' && selected.includes(ACHROMATIC) && (
+        <p className="mb-3 text-sm font-medium text-green-900">
+          白色系・黒色系のどちらかが残る場合、無彩色系は外せません。
+        </p>
+      )}
       <fieldset disabled={submitting} className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <label htmlFor="category-assign-search" className="sr-only">Akyo を検索</label>

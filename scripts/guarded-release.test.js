@@ -76,7 +76,7 @@ test('monitor never touches issues on an untagged production response', async (t
   assert.equal(paginate.mock.callCount(), 0);
 });
 
-test('monitor owns only its bot issue, escalates once and closes on recovery', async () => {
+function reminderFixture() {
   const open = [];
   const comments = [];
   const actions = [];
@@ -99,6 +99,11 @@ test('monitor owns only its bot issue, escalates once and closes on recovery', a
   const github = { rest: { issues }, paginate: async method => method === issues.listComments ? comments : open };
   const sync = status => syncReminder(github, { owner: 'owner', repo: 'repo' }, status);
   const status = { base: SHA, target: 'b'.repeat(40), manual: true, overdue: false, since: 'today' };
+  return { actions, comments, issues, open, status, sync };
+}
+
+test('monitor owns only its bot issue, escalates once and closes on recovery', async () => {
+  const { actions, issues, open, status, sync } = reminderFixture();
   await sync(status);
   open.unshift({ ...open[0], user: { login: 'other' }, number: 5 });
   await sync(status);
@@ -110,6 +115,20 @@ test('monitor owns only its bot issue, escalates once and closes on recovery', a
   await sync({ ...status, overdue: true });
   await sync(null);
   assert.deepEqual(actions, ['create', 'comment', 'edit', 'closed']);
+});
+
+test('an already overdue auto-release notifies once when manual activation becomes necessary', async () => {
+  const { actions, comments, issues, status, sync } = reminderFixture();
+  const overdue = { ...status, overdue: true };
+  await sync({ ...overdue, manual: false });
+  const update = issues.update;
+  issues.update = async () => { throw new Error('update failed'); };
+  await assert.rejects(() => sync(overdue), /update failed/);
+  issues.update = update;
+  await sync({ ...overdue, target: 'c'.repeat(40) });
+  await sync({ ...overdue, target: 'd'.repeat(40) });
+  assert.deepEqual(actions, ['create', 'comment', 'edit', 'edit']);
+  assert.match(comments[0].body, /手動 activate/);
 });
 
 test('maps each guarded action to the file it must replace', () => {

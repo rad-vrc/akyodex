@@ -3,6 +3,7 @@ const { currentProduction, productionChanges } = require('./guarded-release');
 
 const MARKER = '<!-- akyodex:production-activation -->';
 const OVERDUE = '<!-- overdue -->';
+const MANUAL = '<!-- manual -->';
 
 function activationStatus(base, target, root = process.cwd(), now = Date.now()) {
   const changes = productionChanges(base, target, root);
@@ -36,7 +37,7 @@ async function syncReminder(github, repo, status) {
   const url = `https://github.com/${repo.owner}/${repo.repo}`;
   const title = `[本番反映] ${manual ? '手動 activate が必要です' : '自動反映を確認してください'}${overdue ? '（24時間以上）' : ''}`;
   const body = [
-    MARKER, overdue ? OVERDUE : '',
+    MARKER, overdue ? OVERDUE : '', manual ? MANUAL : '',
     `本番 \`${base.slice(0, 8)}\` と main \`${target.slice(0, 8)}\` の[差分](${url}/compare/${base}...${target})があります。最初の未反映コミット: ${since}`,
     manual
       ? '自動反映の許可範囲外の変更があります。差分と CI、切り戻し中でないことを確認し、必要に応じて main で activate してください。'
@@ -47,15 +48,18 @@ async function syncReminder(github, repo, status) {
     await issues.create({ ...repo, title, body, assignees: [repo.owner] });
   } else if (current.body !== body || current.title !== title) {
     const ref = { ...repo, issue_number: current.number };
-    if (overdue && !current.body.includes(OVERDUE)) {
+    const becameManual = manual && !current.body.includes(MANUAL);
+    if (becameManual || (overdue && !current.body.includes(OVERDUE))) {
       // The comment may already have been sent before a failed issue update.
       // A newer main tip does not start a new period of missed activation.
-      const marker = `<!-- akyodex:overdue:${base}:${since} -->`;
+      const kind = becameManual ? 'manual' : 'overdue';
+      const marker = `<!-- akyodex:${kind}:${base}:${since} -->`;
       const comments = await github.paginate(issues.listComments, { ...ref, per_page: 100 });
       if (!comments.some(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker))) {
-        await issues.createComment({
-          ...ref, body: `${marker}\n本番との差分が24時間以上残っています。反映状況を再確認してください。`,
-        });
+        const message = becameManual
+          ? '自動反映の許可範囲外の変更が加わりました。手動 activate が必要です。'
+          : '本番との差分が24時間以上残っています。反映状況を再確認してください。';
+        await issues.createComment({ ...ref, body: `${marker}\n${message}` });
       }
     }
     await issues.update({ ...ref, title, body });

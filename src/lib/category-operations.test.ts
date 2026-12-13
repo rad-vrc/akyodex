@@ -75,6 +75,29 @@ test('white and black require achromatic while gray can stand alone', () => {
   assert.deepEqual(selectCategoryPath([], '別/白色系'), ['別', '別/白色系']);
 });
 
+test('color rule paths cannot be renamed, but translations and other colors remain editable', () => {
+  const d = dataset();
+  const paths = ['色', '色/白色系', '色/黒色系', '色/無彩色系'];
+  for (const path of [...paths, '色/赤']) d.translations[path] = { en: null, ko: null };
+  for (const from of paths) {
+    const translations = { en: 'Updated', ko: '수정' };
+    assert.throws(() => renameCategory(d, {
+      from, to: from === '色' ? 'カラー' : '色/変更後', ...translations,
+    }), /自動付与/);
+    assert.doesNotThrow(() => renameCategory(d, { from, to: from, ...translations }));
+  }
+  assert.doesNotThrow(() => renameCategory(d, { from: '色/赤', to: '色/赤色系', en: 'Red', ko: '빨강' }));
+});
+
+test('an inconsistent registry explains how to repair the missing dependency', () => {
+  const d = dataset();
+  d.translations['色'] = { en: 'Color', ko: '색상' };
+  d.translations['色/白色系'] = { en: null, ko: null };
+  assert.throws(() => deleteCategory(d, { path: '空箱' }), /先に「色\/無彩色系」を作成/);
+  const repaired = createCategory(d, { path: '色/無彩色系', en: null, ko: null }).dataset;
+  assert.doesNotThrow(() => deleteCategory(repaired, { path: '空箱' }));
+});
+
 test('unused white and black depend on achromatic in the registry, not just on assigned rows', () => {
   for (const color of ['色/白色系', '色/黒色系']) {
     const d = dataset();
@@ -82,7 +105,7 @@ test('unused white and black depend on achromatic in the registry, not just on a
       d.translations[key] = { en: null, ko: null };
     }
     const path = '色/無彩色系';
-    assert.throws(() => deleteCategory(d, { path }), /無彩色系/);
+    assert.throws(() => deleteCategory(d, { path }), /無彩色系.*削除・統合できません/);
     assert.throws(() => renameCategory(d, { from: path, to: '色/灰色系', en: 'Gray', ko: '회색' }), /無彩色系/);
     assert.throws(() => mergeCategory(d, { from: path, into: '色/その他' }), /無彩色系/);
     const cleared = deleteCategory(deleteCategory(d, { path: color }).dataset, { path }).dataset;

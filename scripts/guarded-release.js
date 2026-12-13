@@ -59,6 +59,7 @@ function productionChanges(base, target, root = ROOT) {
   return changes;
 }
 
+/** 差し替える対象が変わっていないのに、ほかの未反映変更まで activate するのを防ぐ。 */
 function inspectGuardedChanges(base, target, required, root = ROOT) {
   const changes = productionChanges(base, target, root);
   const blocked = changes.find(change => !change.allowed);
