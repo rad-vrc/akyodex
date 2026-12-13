@@ -4,6 +4,7 @@ const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const { activationStatus, syncReminder, monitor } = require('./activation-monitor');
 const {
   FONT,
   COLORS,
@@ -47,6 +48,60 @@ function repository(t) {
   const base = commit();
   return { root, git, write, commit, base };
 }
+
+test('monitor warns immediately outside the gate and measures lag from the first missed commit', (t) => {
+  const r = repository(t);
+  const day = 86_400_000;
+  assert.equal(activationStatus(r.base, r.base, r.root), null);
+  r.write('data/akyo-data-ja.json');
+  r.git('add', '.');
+  execFileSync('git', ['commit', '-m', 'first'], {
+    cwd: r.root, env: { ...process.env, GIT_COMMITTER_DATE: '2020-01-01T00:00:00Z' },
+  });
+  const first = Number(r.git('log', '-1', '--format=%ct')) * 1000;
+  r.write(COLORS);
+  const later = r.commit();
+  assert.equal(activationStatus(r.base, later, r.root, first + day - 1), null);
+  assert.equal(activationStatus(r.base, later, r.root, first + day).overdue, true);
+  r.write('src/app/page.tsx');
+  const target = r.commit();
+  assert.equal(activationStatus(r.base, target, r.root, first).manual, true);
+  assert.throws(() => activationStatus(target, r.base, r.root), /ancestor/);
+});
+
+test('monitor never touches issues on an untagged production response', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('unverified'));
+  const paginate = t.mock.fn();
+  await assert.rejects(() => monitor({ rest: { issues: {} }, paginate }, {}), /healthy tagged Worker/);
+  assert.equal(paginate.mock.callCount(), 0);
+});
+
+test('monitor owns only its bot issue, escalates once and closes on recovery', async () => {
+  const open = [];
+  const actions = [];
+  const issues = {
+    create: args => {
+      actions.push('create');
+      open.push({ ...args, user: { login: 'github-actions[bot]' }, number: 42 });
+    },
+    update: args => {
+      assert.equal(args.issue_number, 42);
+      actions.push(args.state || 'edit');
+      Object.assign(open.at(-1), args);
+    },
+    createComment: () => actions.push('comment'),
+  };
+  const github = { rest: { issues }, paginate: async () => open };
+  const sync = status => syncReminder(github, { owner: 'owner', repo: 'repo' }, status);
+  const status = { base: SHA, target: 'b'.repeat(40), manual: true, overdue: false, since: 'today' };
+  await sync(status);
+  open.unshift({ ...open[0], user: { login: 'other' }, number: 5 });
+  await sync(status);
+  await sync({ ...status, overdue: true });
+  await sync({ ...status, overdue: true });
+  await sync(null);
+  assert.deepEqual(actions, ['create', 'comment', 'edit', 'closed']);
+});
 
 test('maps each guarded action to the file it must replace', () => {
   assert.equal(requiredFileFor('activate-fonts'), FONT);
