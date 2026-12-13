@@ -78,12 +78,13 @@ test('white and black require achromatic while gray can stand alone', () => {
 test('color rule paths cannot be renamed, but translations and other colors remain editable', () => {
   const d = dataset();
   const paths = ['色', '色/白色系', '色/黒色系', '色/無彩色系'];
-  for (const path of [...paths, '色/赤']) d.translations[path] = { en: null, ko: null };
+  for (const path of [...paths, '色/赤', 'カラー']) d.translations[path] = { en: null, ko: null };
   for (const from of paths) {
     const translations = { en: 'Updated', ko: '수정' };
     assert.throws(() => renameCategory(d, {
-      from, to: from === '色' ? 'カラー' : '色/変更後', ...translations,
+      from, to: from === '色' ? '色彩' : '色/変更後', ...translations,
     }), /自動付与/);
+    assert.throws(() => mergeCategory(d, { from, into: from === '色' ? 'カラー' : '色/赤' }), /自動付与/);
     assert.doesNotThrow(() => renameCategory(d, { from, to: from, ...translations }));
   }
   assert.doesNotThrow(() => renameCategory(d, { from: '色/赤', to: '色/赤色系', en: 'Red', ko: '빨강' }));
@@ -93,6 +94,10 @@ test('an inconsistent registry explains how to repair the missing dependency', (
   const d = dataset();
   d.translations['色'] = { en: 'Color', ko: '색상' };
   d.translations['色/白色系'] = { en: null, ko: null };
+  d.records.push(row('0007', '色,色/白色系,動物'));
+  assert.throws(() => renameCategory(d, {
+    from: '動物', to: '生き物', en: 'Creature', ko: '생물',
+  }), /先に「色\/無彩色系」を作成/);
   assert.throws(() => deleteCategory(d, { path: '空箱' }), /先に「色\/無彩色系」を作成/);
   const repaired = createCategory(d, { path: '色/無彩色系', en: null, ko: null }).dataset;
   assert.doesNotThrow(() => deleteCategory(repaired, { path: '空箱' }));

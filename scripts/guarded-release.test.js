@@ -131,6 +131,21 @@ test('an already overdue auto-release notifies once when manual activation becom
   assert.match(comments[0].body, /手動 activate/);
 });
 
+test('manual notification re-arms after a revert or a new production revision', async () => {
+  const { comments, status, sync } = reminderFixture();
+  const auto = { ...status, manual: false, overdue: true };
+  await sync(auto);
+  await sync({ ...auto, manual: true, target: 'c'.repeat(40) });
+  await sync({ ...auto, target: 'd'.repeat(40) });
+  await sync({ ...auto, manual: true, target: 'e'.repeat(40) });
+  assert.equal(comments.length, 2);
+  const next = { ...status, base: 'e'.repeat(40), target: 'f'.repeat(40) };
+  await sync(next);
+  await sync(next);
+  assert.equal(comments.length, 3);
+  for (const comment of comments) assert.match(comment.body, /手動 activate/);
+});
+
 test('maps each guarded action to the file it must replace', () => {
   assert.equal(requiredFileFor('activate-fonts'), FONT);
   assert.equal(requiredFileFor('activate-colors'), COLORS);

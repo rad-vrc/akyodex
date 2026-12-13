@@ -129,6 +129,7 @@ test('required color has a translation-only editor and an explanation in detach 
   try {
     await h.click(h.listRowButton(path, '選択'));
     const explanation = /白色系・黒色系.*無彩色系.*外せません/;
+    assert.equal(h.listRowButton(path, '統合').disabled, true);
     assert.doesNotMatch(h.panel().textContent!, explanation);
     await h.click(h.buttons('外す')[0]);
     assert.match(h.panel().textContent!, explanation);

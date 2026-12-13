@@ -148,6 +148,15 @@ export function isFixedColorPath(path: string): boolean {
   return path === '色' || path === ACHROMATIC || ACHROMATIC_SOURCES.includes(path);
 }
 
+function requireMovablePath(path: string): void {
+  if (isFixedColorPath(path)) {
+    throw new CategoryOperationError(`「${path}」は無彩色系の自動付与に使うため、改名・移動・統合元への指定はできません。`);
+  }
+  requireEditable(path);
+}
+
+const MISSING_ACHROMATIC = '白色系・黒色系には無彩色系が必要です。先に「色/無彩色系」を作成してください。';
+
 export function requiresAchromatic(tokens: string[]): boolean {
   return ACHROMATIC_SOURCES.some(color => tokens.includes(color));
 }
@@ -160,7 +169,7 @@ function assertColorDependencies(input: CategoryDataset, dataset: CategoryDatase
     if (categoryExists(input, ACHROMATIC)) {
       throw new CategoryOperationError('白色系・黒色系が登録されているため「色/無彩色系」は削除・統合できません。');
     }
-    throw new CategoryOperationError('白色系・黒色系には無彩色系が必要です。先に「色/無彩色系」を作成してください。');
+    throw new CategoryOperationError(MISSING_ACHROMATIC);
   }
 }
 
@@ -598,9 +607,10 @@ function rewriteRecords(dataset: CategoryDataset, from: string, to: string | nul
     });
     const next = withAncestors(rewritten);
     if (requiresAchromatic(next) && !next.includes(ACHROMATIC)) {
-      if (from === ACHROMATIC || !categoryExists(dataset, ACHROMATIC)) {
+      if (from === ACHROMATIC) {
         throw new CategoryOperationError('白色系・黒色系を使用する場合は「色/無彩色系」が必要です。');
       }
+      if (!categoryExists(dataset, ACHROMATIC)) throw new CategoryOperationError(MISSING_ACHROMATIC);
       next.push(ACHROMATIC);
     }
     if (!sameTokens(tokens, next)) changedRows += 1;
@@ -835,14 +845,11 @@ export function renameCategory(
   const from = validateCategoryPath(request.from, '現在のカテゴリ名');
   const to = validateCategoryPath(request.to, '新しいカテゴリ名');
   if (from === to) return translateCategory(input, { path: to, en: request.en, ko: request.ko });
-  if (isFixedColorPath(from)) {
-    throw new CategoryOperationError(`「${from}」は無彩色系の自動付与に使うため、改名・移動できません。`);
-  }
+  requireMovablePath(from);
   const leaf = {
     en: validateTranslationLeaf(request.en, 'en', to),
     ko: validateTranslationLeaf(request.ko, 'ko', to),
   };
-  requireEditable(from);
   requireEditable(to);
   requireExisting(input, from, 'カテゴリ');
   if (to.startsWith(`${from}/`)) {
@@ -884,7 +891,7 @@ export function mergeCategory(
   const from = validateCategoryPath(request.from, '統合元');
   const into = validateCategoryPath(request.into, '統合先');
   if (from === into) throw new CategoryOperationError('統合元と統合先が同じです');
-  requireEditable(from);
+  requireMovablePath(from);
   requireEditable(into);
   requireExisting(input, from, '統合元');
   requireExisting(input, into, '統合先');

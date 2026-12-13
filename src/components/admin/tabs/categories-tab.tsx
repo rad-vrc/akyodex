@@ -895,8 +895,8 @@ export function CategoriesTab({
                       <button
                         type="button"
                         onClick={() => openEditor({ kind: 'merge', path: entry.path })}
-                        disabled={busy || loading || !isOwner || locked}
-                        title={!isOwner ? OWNER_ONLY_TITLE : locked ? LOCKED_TITLE : undefined}
+                        disabled={busy || loading || !isOwner || locked || isFixedColorPath(entry.path)}
+                        title={isFixedColorPath(entry.path) ? '無彩色系の自動付与に使うため、統合元に指定できません' : !isOwner ? OWNER_ONLY_TITLE : locked ? LOCKED_TITLE : undefined}
                         className="px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                       >
                         統合
