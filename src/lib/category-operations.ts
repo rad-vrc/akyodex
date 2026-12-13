@@ -146,6 +146,15 @@ export function requiresAchromatic(tokens: string[]): boolean {
   return tokens.includes('色/白色系') || tokens.includes('色/黒色系');
 }
 
+// Validate the resulting registry, including categories with no assigned rows.
+function assertColorDependencies(dataset: CategoryDataset): void {
+  if (Object.hasOwn(dataset.translations, ACHROMATIC)) return;
+  const paths = listCategoryPaths(dataset);
+  if (requiresAchromatic(paths) && !paths.includes(ACHROMATIC)) {
+    throw new CategoryOperationError('白色系・黒色系を登録する場合は「色/無彩色系」が必要です。');
+  }
+}
+
 // One-way implication: gray can carry the achromatic tag on its own.
 export function withRequiredColors(tokens: string[]): string[] {
   return requiresAchromatic(tokens) && !tokens.includes(ACHROMATIC) ? [...tokens, ACHROMATIC] : tokens;
@@ -725,6 +734,7 @@ export function createCategory(
   dataset.translations[path] = composeTranslation(dataset, path, leaf);
   if (parentOf(path) === null) dataset.colors[path] = initialColor(dataset, path);
   const createdPaths = [...missing, path];
+  assertColorDependencies(dataset);
   return {
     dataset,
     changedRows: 0,
@@ -841,6 +851,7 @@ export function renameCategory(
   const target = composeTranslation(dataset, to, keepExistingLeaf(dataset, from, leaf));
   const changedRows = rewriteRecords(dataset, from, to);
   moveTranslations(dataset, from, to, target, { keepExistingTarget: false });
+  assertColorDependencies(dataset);
   const fromTop = parentOf(from) === null;
   const toTop = parentOf(to) === null;
   if (fromTop || toTop) {
@@ -877,6 +888,7 @@ export function mergeCategory(
   }
   const changedRows = rewriteRecords(dataset, from, into);
   moveTranslations(dataset, from, into, target, { keepExistingTarget: true });
+  assertColorDependencies(dataset);
   if (parentOf(from) === null) delete dataset.colors[from];
   return { dataset, changedRows, message: `Merge category ${from} into ${into} (${changedRows} rows)` };
 }
@@ -935,6 +947,7 @@ export function deleteCategory(input: CategoryDataset, request: { path: unknown 
     if (isSelfOrDescendant(key, path)) delete dataset.translations[key];
   }
   if (parentOf(path) === null) delete dataset.colors[path];
+  assertColorDependencies(dataset);
   return { dataset, changedRows, message: `Delete category ${path} (${changedRows} rows)` };
 }
 

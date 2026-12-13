@@ -48,7 +48,15 @@ async function syncReminder(github, repo, status) {
   } else if (current.body !== body || current.title !== title) {
     const ref = { ...repo, issue_number: current.number };
     if (overdue && !current.body.includes(OVERDUE)) {
-      await issues.createComment({ ...ref, body: '本番との差分が24時間以上残っています。反映状況を再確認してください。' });
+      // The comment may already have been sent before a failed issue update.
+      // A newer main tip does not start a new period of missed activation.
+      const marker = `<!-- akyodex:overdue:${base}:${since} -->`;
+      const comments = await github.paginate(issues.listComments, { ...ref, per_page: 100 });
+      if (!comments.some(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker))) {
+        await issues.createComment({
+          ...ref, body: `${marker}\n本番との差分が24時間以上残っています。反映状況を再確認してください。`,
+        });
+      }
     }
     await issues.update({ ...ref, title, body });
   }

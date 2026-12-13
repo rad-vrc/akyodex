@@ -75,6 +75,22 @@ test('white and black require achromatic while gray can stand alone', () => {
   assert.deepEqual(selectCategoryPath([], '別/白色系'), ['別', '別/白色系']);
 });
 
+test('unused white and black depend on achromatic in the registry, not just on assigned rows', () => {
+  for (const color of ['色/白色系', '色/黒色系']) {
+    const d = dataset();
+    for (const key of ['色', color, '色/無彩色系', '色/その他']) {
+      d.translations[key] = { en: null, ko: null };
+    }
+    const path = '色/無彩色系';
+    assert.throws(() => deleteCategory(d, { path }), /無彩色系/);
+    assert.throws(() => renameCategory(d, { from: path, to: '色/灰色系', en: 'Gray', ko: '회색' }), /無彩色系/);
+    assert.throws(() => mergeCategory(d, { from: path, into: '色/その他' }), /無彩色系/);
+    const cleared = deleteCategory(deleteCategory(d, { path: color }).dataset, { path }).dataset;
+    assert.throws(() => createCategory(cleared, { path: color, en: null, ko: null }), /無彩色系/);
+    assert.doesNotThrow(() => deleteCategory(d, { path: '色' }));
+  }
+});
+
 test('taxonomy changes cannot orphan white or black and merging into white adds achromatic', () => {
   const d = dataset();
   d.records.push(row('0007', '色,色/白色系,色/無彩色系'), row('0008', '色,色/薄白'));
