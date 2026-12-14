@@ -13,6 +13,7 @@ else
 fi
 
 npm run data:convert
+npm run catalog:readings
 
 if ! npm run fonts:subset; then
   echo '::warning::Font subset regeneration failed; keeping existing subsets'

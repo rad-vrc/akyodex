@@ -4,9 +4,9 @@ import test from "node:test";
 import {
   applyFavoritesToPreparedCatalog,
   haveSameCatalogItemReferences,
-  normalizeCatalogSearchValue,
   prepareCatalogItemsInChunks,
 } from "./catalog-preparation";
+import { catalogSearchKey } from "./catalog-search-key";
 import type { AkyoData } from "@/types/akyo";
 
 function createAkyo(id: string, overrides: Partial<AkyoData> = {}): AkyoData {
@@ -29,12 +29,12 @@ function createAkyo(id: string, overrides: Partial<AkyoData> = {}): AkyoData {
   };
 }
 
-test("search keeps mixed kana variants and avoids duplicate index entries", () => {
-  assert.deepEqual(normalizeCatalogSearchValue("  Akyoカ\u3099ね  "), ["akyoガね", "akyoがね", "akyoガネ"]);
-  assert.deepEqual(normalizeCatalogSearchValue("ABC한글"), ["abc한글"]);
-  assert.deepEqual(normalizeCatalogSearchValue("   "), []);
-  assert.deepEqual(normalizeCatalogSearchValue("ネコ"), ["ネコ", "ねこ"]);
-  assert.deepEqual(normalizeCatalogSearchValue("ねこ"), ["ねこ", "ネコ"]);
+test("search folds mixed kana, width and case to one key", () => {
+  assert.equal(catalogSearchKey("  Akyoカ\u3099ね  "), "akyoがね");
+  assert.equal(catalogSearchKey("ＡＢＣ한글"), "abc한글");
+  assert.equal(catalogSearchKey("   "), "");
+  assert.equal(catalogSearchKey("ネコ"), catalogSearchKey("ねこ"));
+  assert.equal(catalogSearchKey("ﾈｺ"), "ねこ");
 });
 
 test("prepareCatalogItemsInChunks builds exact filter indexes while yielding between long slices", async () => {
@@ -58,9 +58,9 @@ test("prepareCatalogItemsInChunks builds exact filter indexes while yielding bet
   assert.ok(yieldCount > 0);
   assert.deepEqual(prepared[0]?.parsedCategory, ["自然", "自然/植物"]);
   assert.deepEqual(prepared[0]?.parsedAuthor, ["作者"]);
-  assert.ok(prepared[0]?._searchIndex?.includes("akyo 0001"));
+  assert.ok(prepared[0]?._searchIndex?.partial.includes("akyo 0001"));
   // 説明文は検索対象から外している（語数が多く検索結果が濁るため）
-  assert.ok(!prepared[0]?._searchIndex?.includes("かたろぐ検索用こめんと"));
+  assert.ok(!prepared[0]?._searchIndex?.partial.includes("かたろぐ検索用こめんと"));
 });
 
 test("prepareCatalogItemsInChunks stops after an abort between slices", async () => {

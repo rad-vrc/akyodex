@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { filterCatalog } from './catalog-filter';
+import { prepareCatalogItems } from './catalog-preparation';
 import type { AkyoData } from '@/types/akyo';
 
 const item = (id: string, category: string, author: string, entryType: 'avatar' | 'world' = 'avatar'): AkyoData => ({
@@ -25,6 +26,69 @@ test('shared search normalizes case and kana and supports internal IDs', () => {
   assert.equal(filterCatalog(data, { searchQuery: 'てすと' }).length, 3);
   assert.equal(filterCatalog(data, { searchQuery: 'TEST' }).length, 3);
   assert.deepEqual(ids(filterCatalog(data, { searchQuery: '0002' })), ['0002']);
+});
+
+test('category matches must begin at a hierarchy boundary; names and authors stay partial', () => {
+  const rows = [
+    item('0001', 'ファッション・装備/ぼうし', '作者'),
+    item('0002', '動物/うし', '作者'),
+    { ...item('0003', '動物/ウミウシ', '作者'), nickname: 'ウミウシAkyo' },
+    { ...item('0004', '身分・役割', '作者'), avatarName: 'りょうしAkyo' },
+    item('0005', 'その他', 'こうし'),
+    item('0006', 'その他、飲食/食べ物/野菜/きゅうり', '作者'),
+    item('0007', '動物/ウミウシ', '作者'),
+  ];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['うし', 'ウシ', 'ｳｼ']) {
+      assert.deepEqual(search(q), ['0002', '0003', '0004', '0005'], q);
+    }
+    for (const q of ['ぼう', 'ぼうし', '帽', '帽子', 'ファッション', 'ファッション・装備/ぼ']) {
+      assert.deepEqual(search(q), ['0001'], q);
+    }
+    for (const q of ['飲食', '食べ', '野菜/きゅ', 'きゅう', '胡瓜']) {
+      assert.deepEqual(search(q), ['0006'], q);
+    }
+    for (const q of ['装備', '食べ物/菜', '菜/きゅ', 'ゅうり', 'うみうし/']) {
+      assert.deepEqual(search(q), [], q);
+    }
+    assert.deepEqual(search('牛'), ['0002']);
+    assert.deepEqual(ids(filterCatalog(input, { searchQuery: 'ウシ', categories: ['動物/うし'] })), ['0002']);
+  }
+});
+
+test('only expand a name suffix when its category confirms the word', () => {
+  const rows = [
+    { ...item('0001', '動物/うし', '作者'), nickname: 'カレーうしAkyo' },
+    { ...item('0002', '動物/ウミウシ', '作者'), nickname: 'ウミウシAkyo' },
+    { ...item('0003', 'ファッション・装備/ぼうし', '作者'), nickname: 'りょうしAkyo' },
+    { ...item('0004', '動物/うし', '作者'), nickname: '赤べこAkyo' },
+  ];
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: '牛Akyo' })), ['0001']);
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: '牛' })), ['0001', '0004']);
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: 'うし' })), ['0001', '0002', '0003', '0004']);
+});
+
+test('whole aliases handle kana-only names, Akyo suffixes and readings without homophone expansion', () => {
+  const rows = ['うしAkyo', 'うしAkyo2', 'ぼうしAkyo', 'いちごまめAkyo', '焼き芋Akyo',
+    '雨Akyo', 'ウミウシAkyo', '像Akyo', 'ゾウAkyo', '猫Akyo', 'きつねAkyo',
+  ].map((nickname, i) => ({ ...item(String(i + 1).padStart(4, '0'), '', '作者'), nickname }));
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['牛', '牛Akyo', '牛ＡＫＹＯ', '牛あきょう']) {
+      assert.deepEqual(search(q), ['0001', '0002'], q);
+    }
+    assert.deepEqual(search('牛Akyo2'), ['0002']);
+    assert.deepEqual(search('苺'), ['0004']);
+    assert.deepEqual(search('苺まめAkyo'), ['0004']);
+    assert.deepEqual(search('やきいも'), ['0005']);
+    assert.deepEqual(search('アメ'), ['0006']);
+    assert.deepEqual(search('飴'), []);
+    assert.deepEqual(search('象'), ['0009']);
+    assert.deepEqual(search('像'), ['0008']);
+    assert.deepEqual(search('ねこ'), ['0010']);
+    assert.deepEqual(search('狐'), ['0011']);
+  }
 });
 
 test('shared search covers the fields the placeholder advertises, but not the description', () => {

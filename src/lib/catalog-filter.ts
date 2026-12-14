@@ -1,11 +1,10 @@
 import type { AkyoData, AkyoFilterOptions } from "@/types/akyo";
 import { getDisplaySerialNumber, resolveEntryType, selectLatestEntries } from "./akyo-entry";
-import { buildCatalogSearchIndex, normalizeCatalogSearchValue, parseCatalogMultiValueField } from "./catalog-preparation";
+import { buildCatalogSearchIndex, parseCatalogMultiValueField } from "./catalog-preparation";
+import { catalogSearchKey } from "./catalog-search-key";
 
 export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOptions, sortAsc = true): AkyoData[] {
-  const normalizedQueryVariants = normalizeCatalogSearchValue(
-    options.searchQuery,
-  );
+  const query = catalogSearchKey(options.searchQuery);
   const targetCategory = options.category || options.attribute;
   const targetAuthor = options.author || options.creator;
   const createSelectedList = (
@@ -83,14 +82,18 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
   }
 
   // Filter by search query (using pre-computed _searchIndex for performance)
-  if (normalizedQueryVariants.length > 0) {
+  if (query) {
+    const categoryPrefix = "/" + query;
+    const nameQuery = query.replace(/あきょう(?=\d*$)/, "akyo");
     filtered = filtered.filter((akyo) => {
-      const normalizedTargets =
-        akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
-
-      return normalizedQueryVariants.some((query) =>
-        normalizedTargets.some((target) => target.includes(query)),
-      );
+      const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
+      // Only literal names/IDs/authors use substring matching. Don't match
+      // 牛 inside 海牛 or うし inside ぼうし via a generated spelling.
+      return index.partial.some(value => value.includes(query)) ||
+        index.categories.some(path => path.includes(categoryPrefix)) ||
+        index.aliases.includes(query) ||
+        (nameQuery !== query && (index.partial.some(value => value.includes(nameQuery)) ||
+          index.aliases.includes(nameQuery)));
     });
   }
 

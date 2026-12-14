@@ -5,6 +5,7 @@ import { FilterPanel } from '@/components/filter-panel';
 import { SortControls } from '@/components/sort-controls';
 import { SearchBar } from '@/components/search-bar';
 import { filterCatalog } from '@/lib/catalog-filter';
+import { prepareCatalogItems } from '@/lib/catalog-preparation';
 import { compareCategories, extractCategories, extractAuthors } from '@/lib/akyo-data-helpers';
 import { loadAdminCsvCatalog } from '@/app/zukan/catalog-data-loader';
 import type { AdminCatalogSync } from '@/lib/admin-catalog';
@@ -322,10 +323,13 @@ export function EditTab({ userRole, akyoData, attributes, onDataChange, onPendin
     }
   };
 
-  const filteredData = useMemo(() => filterCatalog(pendingOnly ? visibleData.filter(item => pending[item.id]) : visibleData, latestMode
+  // Rebuild only when an edit changes the visible rows, not on each keystroke.
+  const searching = !latestMode && Boolean(searchQuery.trim());
+  const searchable = useMemo(() => searching ? prepareCatalogItems(visibleData) : visibleData, [searching, visibleData]);
+  const filteredData = useMemo(() => filterCatalog(pendingOnly ? searchable.filter(item => pending[item.id]) : searchable, latestMode
     ? { latestCount: 100, entryTypeFilter }
     : { searchQuery, categories: selectedCategories, authors: selectedAuthors, categoryMatchMode, entryTypeFilter },
-  sortAscending), [visibleData, pendingOnly, pending, latestMode, entryTypeFilter, searchQuery, selectedCategories, selectedAuthors, categoryMatchMode, sortAscending]);
+  sortAscending), [searchable, pendingOnly, pending, latestMode, entryTypeFilter, searchQuery, selectedCategories, selectedAuthors, categoryMatchMode, sortAscending]);
 
   const handleLatestClick = () => {
     if (!latestMode) {

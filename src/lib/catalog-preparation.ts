@@ -1,5 +1,7 @@
-import type { AkyoData } from "@/types/akyo";
+import type { AkyoData, CatalogSearchIndex } from "@/types/akyo";
 import { formatDisplayId } from "@/lib/akyo-entry";
+import readings from "./catalog-readings.json";
+import { catalogSearchKey, japaneseTerms } from "./catalog-search-key";
 
 const MULTI_VALUE_SPLIT_PATTERN = /[、,]/;
 const DEFAULT_TIME_BUDGET_MS = 8;
@@ -21,34 +23,17 @@ interface SchedulerWithYield {
   yield?: () => Promise<void>;
 }
 
-function toHiragana(value: string): string {
-  return value.replace(/[\u30A1-\u30F6]/g, (char) =>
-    String.fromCharCode(char.charCodeAt(0) - 0x60),
-  );
-}
+const aliases: Readonly<Record<string, readonly string[]>> = readings;
 
-function toKatakana(value: string): string {
-  return value.replace(/[\u3041-\u3096]/g, (char) =>
-    String.fromCharCode(char.charCodeAt(0) + 0x60),
-  );
-}
-
-function appendSearchVariants(targets: string[], value: string | undefined): void {
-  const base = String(value || "")
-    .trim()
-    .normalize("NFC")
-    .toLowerCase();
-  if (!base) return;
-  targets.push(base);
-  // Most fields (including both IDs) need no kana conversion.
-  if (/[\u30A1-\u30F6]/.test(base)) targets.push(toHiragana(base));
-  if (/[\u3041-\u3096]/.test(base)) targets.push(toKatakana(base));
-}
-
-export function normalizeCatalogSearchValue(value: string | undefined): string[] {
-  const variants: string[] = [];
-  appendSearchVariants(variants, value);
-  return variants;
+function addNameAliases(target: Set<string>, name: string): void {
+  for (const word of japaneseTerms(name)) {
+    for (const alias of aliases[word] ?? []) {
+      target.add(alias);
+      const alternative = name.replace(word, alias);
+      target.add(alternative);
+      target.add(alternative.replace(/(akyo)\d+$/, "$1"));
+    }
+  }
 }
 
 export function parseCatalogMultiValueField(value: string): string[] {
@@ -69,15 +54,42 @@ export function parseCatalogMultiValueField(value: string): string[] {
  * 引っかかって検索結果が濁るため。検索ボックスのプレースホルダも、ここに
  * 挙げた項目だけを案内している。
  */
-export function buildCatalogSearchIndex(akyo: AkyoData): string[] {
-  const targets: string[] = [];
-  appendSearchVariants(targets, akyo.id);
-  appendSearchVariants(targets, formatDisplayId(akyo));
-  appendSearchVariants(targets, akyo.nickname);
-  appendSearchVariants(targets, akyo.avatarName);
-  appendSearchVariants(targets, akyo.category || akyo.attribute);
-  appendSearchVariants(targets, akyo.author || akyo.creator);
-  return targets;
+export function buildCatalogSearchIndex(
+  akyo: AkyoData,
+  paths = akyo.parsedCategory ?? parseCatalogMultiValueField(akyo.category || akyo.attribute || ""),
+): CatalogSearchIndex {
+  const names = [akyo.nickname, akyo.avatarName].map(catalogSearchKey);
+  for (const name of names.slice()) {
+    if (/あきょう\d*$/.test(name)) names.push(name.replace(/あきょう(?=\d*$)/, "akyo"));
+  }
+  const partial = [
+    catalogSearchKey(akyo.id), catalogSearchKey(formatDisplayId(akyo)),
+    ...names, catalogSearchKey(akyo.author || akyo.creator),
+  ];
+  const alternatives = new Set<string>();
+  for (const name of names) addNameAliases(alternatives, name);
+
+  // Leading slash makes every hierarchy boundary equivalent, including the root.
+  const categories = new Set<string>();
+  const labels = new Set<string>();
+  for (const path of paths) {
+    const normalized = catalogSearchKey(path);
+    categories.add("/" + normalized);
+    for (const label of normalized.split("/")) labels.add(label);
+  }
+  for (const label of labels) {
+    const first = label.match(/^[\p{Script=Han}々ぁ-ゖー]+/u)?.[0];
+    if (!first) continue;
+    for (const alias of aliases[first] ?? []) {
+      categories.add("/" + alias);
+      // A matching category confirms the boundary in カレーうしAkyo, but
+      // neither ウミウシ nor りょうし alone is evidence for 牛Akyo.
+      if (first === label && names.some(name => name.endsWith(label + "akyo"))) {
+        alternatives.add(alias + "akyo");
+      }
+    }
+  }
+  return { partial, categories: [...categories], aliases: [...alternatives] };
 }
 
 function prepareCatalogItem(item: AkyoData): AkyoData {
@@ -85,15 +97,15 @@ function prepareCatalogItem(item: AkyoData): AkyoData {
     return item;
   }
 
+  const parsedCategory = item.parsedCategory ??
+    parseCatalogMultiValueField(item.category || item.attribute || "");
   return {
     ...item,
-    parsedCategory:
-      item.parsedCategory ??
-      parseCatalogMultiValueField(item.category || item.attribute || ""),
+    parsedCategory,
     parsedAuthor:
       item.parsedAuthor ??
       parseCatalogMultiValueField(item.author || item.creator || ""),
-    _searchIndex: item._searchIndex ?? buildCatalogSearchIndex(item),
+    _searchIndex: item._searchIndex ?? buildCatalogSearchIndex(item, parsedCategory),
   };
 }
 
@@ -168,7 +180,9 @@ function areEquivalentCatalogItems(left: AkyoData, right: AkyoData): boolean {
     left.isFavorite === right.isFavorite &&
     equalStringArrays(left.parsedCategory, right.parsedCategory) &&
     equalStringArrays(left.parsedAuthor, right.parsedAuthor) &&
-    equalStringArrays(left._searchIndex, right._searchIndex)
+    equalStringArrays(left._searchIndex?.partial, right._searchIndex?.partial) &&
+    equalStringArrays(left._searchIndex?.categories, right._searchIndex?.categories) &&
+    equalStringArrays(left._searchIndex?.aliases, right._searchIndex?.aliases)
   );
 }
 
