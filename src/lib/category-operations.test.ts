@@ -63,6 +63,74 @@ test('withAncestors: inserts missing ancestors before the token and drops duplic
   assert.deepEqual(withAncestors(['乗り物/うま/ポニー', '乗り物', '動物']), ['乗り物', '乗り物/うま', '乗り物/うま/ポニー', '動物']);
 });
 
+test('white and black require achromatic while gray can stand alone', () => {
+  const white = toggleCategoryPath([], '色/白色系');
+  assert.deepEqual(white, ['色', '色/白色系', '色/無彩色系']);
+  const both = selectCategoryPath(white, '色/黒色系');
+  assert.deepEqual(both, [...white, '色/黒色系']);
+  assert.deepEqual(toggleCategoryPath(both, '色/無彩色系'), both);
+  assert.deepEqual(toggleCategoryPath(white, '色/白色系'), ['色', '色/無彩色系']);
+  assert.deepEqual(toggleCategoryPath(both, '色'), []);
+  assert.deepEqual(toggleCategoryPath(['色', '色/無彩色系'], '色/無彩色系'), ['色']);
+  assert.deepEqual(selectCategoryPath([], '別/白色系'), ['別', '別/白色系']);
+});
+
+test('color rule paths cannot be renamed, but translations and other colors remain editable', () => {
+  const d = dataset();
+  const paths = ['色', '色/白色系', '色/黒色系', '色/無彩色系'];
+  for (const path of [...paths, '色/赤', 'カラー']) d.translations[path] = { en: null, ko: null };
+  for (const from of paths) {
+    const translations = { en: 'Updated', ko: '수정' };
+    assert.throws(() => renameCategory(d, {
+      from, to: from === '色' ? '色彩' : '色/変更後', ...translations,
+    }), /自動付与/);
+    assert.throws(() => mergeCategory(d, { from, into: from === '色' ? 'カラー' : '色/赤' }), /自動付与/);
+    assert.doesNotThrow(() => renameCategory(d, { from, to: from, ...translations }));
+  }
+  assert.doesNotThrow(() => renameCategory(d, { from: '色/赤', to: '色/赤色系', en: 'Red', ko: '빨강' }));
+});
+
+test('an inconsistent registry explains how to repair the missing dependency', () => {
+  const d = dataset();
+  d.translations['色'] = { en: 'Color', ko: '색상' };
+  d.translations['色/白色系'] = { en: null, ko: null };
+  d.records.push(row('0007', '色,色/白色系,動物'));
+  assert.throws(() => renameCategory(d, {
+    from: '動物', to: '生き物', en: 'Creature', ko: '생물',
+  }), /先に「色\/無彩色系」を作成/);
+  assert.throws(() => deleteCategory(d, { path: '空箱' }), /先に「色\/無彩色系」を作成/);
+  const repaired = createCategory(d, { path: '色/無彩色系', en: null, ko: null }).dataset;
+  assert.doesNotThrow(() => deleteCategory(repaired, { path: '空箱' }));
+});
+
+test('unused white and black depend on achromatic in the registry, not just on assigned rows', () => {
+  for (const color of ['色/白色系', '色/黒色系']) {
+    const d = dataset();
+    for (const key of ['色', color, '色/無彩色系', '色/その他']) {
+      d.translations[key] = { en: null, ko: null };
+    }
+    const path = '色/無彩色系';
+    assert.throws(() => deleteCategory(d, { path }), /無彩色系.*削除・統合できません/);
+    assert.throws(() => renameCategory(d, { from: path, to: '色/灰色系', en: 'Gray', ko: '회색' }), /無彩色系/);
+    assert.throws(() => mergeCategory(d, { from: path, into: '色/その他' }), /無彩色系/);
+    const cleared = deleteCategory(deleteCategory(d, { path: color }).dataset, { path }).dataset;
+    assert.throws(() => createCategory(cleared, { path: color, en: null, ko: null }), /無彩色系/);
+    assert.doesNotThrow(() => deleteCategory(d, { path: '色' }));
+  }
+});
+
+test('taxonomy changes cannot orphan white or black and merging into white adds achromatic', () => {
+  const d = dataset();
+  d.records.push(row('0007', '色,色/白色系,色/無彩色系'), row('0008', '色,色/薄白'));
+  d.translations['色/白色系'] = { en: 'Color/White Tones', ko: '색상/흰색 계열' };
+  assert.throws(() => deleteCategory(d, { path: '色/無彩色系' }), /無彩色系/);
+  assert.throws(() => renameCategory(d, {
+    from: '色/無彩色系', to: '色/灰色系', en: 'Gray', ko: '회색',
+  }), /無彩色系/);
+  const result = mergeCategory(d, { from: '色/薄白', into: '色/白色系' });
+  assert.equal(categoriesOf(result.dataset.records, '0008'), '色,色/白色系,色/無彩色系');
+});
+
 test('ensureCategoryAncestors: completes a cell, leaves a complete one byte-for-byte', () => {
   assert.equal(ensureCategoryAncestors('色/紫色系'), '色,色/紫色系');
   assert.equal(ensureCategoryAncestors('動物,色/紫色系/薄紫'), '動物,色,色/紫色系,色/紫色系/薄紫');

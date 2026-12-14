@@ -4,6 +4,7 @@ const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const { activationStatus, syncReminder, monitor } = require('./activation-monitor');
 const {
   FONT,
   COLORS,
@@ -47,6 +48,103 @@ function repository(t) {
   const base = commit();
   return { root, git, write, commit, base };
 }
+
+test('monitor warns immediately outside the gate and measures lag from the first missed commit', (t) => {
+  const r = repository(t);
+  const day = 86_400_000;
+  assert.equal(activationStatus(r.base, r.base, r.root), null);
+  r.write('data/akyo-data-ja.json');
+  r.git('add', '.');
+  execFileSync('git', ['commit', '-m', 'first'], {
+    cwd: r.root, env: { ...process.env, GIT_COMMITTER_DATE: '2020-01-01T00:00:00Z' },
+  });
+  const first = Number(r.git('log', '-1', '--format=%ct')) * 1000;
+  r.write(COLORS);
+  const later = r.commit();
+  assert.equal(activationStatus(r.base, later, r.root, first + day - 1), null);
+  assert.equal(activationStatus(r.base, later, r.root, first + day).overdue, true);
+  r.write('src/app/page.tsx');
+  const target = r.commit();
+  assert.equal(activationStatus(r.base, target, r.root, first).manual, true);
+  assert.throws(() => activationStatus(target, r.base, r.root), /ancestor/);
+});
+
+test('monitor never touches issues on an untagged production response', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('unverified'));
+  const paginate = t.mock.fn();
+  await assert.rejects(() => monitor({ rest: { issues: {} }, paginate }, {}), /healthy tagged Worker/);
+  assert.equal(paginate.mock.callCount(), 0);
+});
+
+function reminderFixture() {
+  const open = [];
+  const comments = [];
+  const actions = [];
+  const issues = {
+    listComments: () => {},
+    create: args => {
+      actions.push('create');
+      open.push({ ...args, user: { login: 'github-actions[bot]' }, number: 42 });
+    },
+    update: args => {
+      assert.equal(args.issue_number, 42);
+      actions.push(args.state || 'edit');
+      Object.assign(open.at(-1), args);
+    },
+    createComment: args => {
+      actions.push('comment');
+      comments.push({ ...args, user: { login: 'github-actions[bot]' } });
+    },
+  };
+  const github = { rest: { issues }, paginate: async method => method === issues.listComments ? comments : open };
+  const sync = status => syncReminder(github, { owner: 'owner', repo: 'repo' }, status);
+  const status = { base: SHA, target: 'b'.repeat(40), manual: true, overdue: false, since: 'today' };
+  return { actions, comments, issues, open, status, sync };
+}
+
+test('monitor owns only its bot issue, escalates once and closes on recovery', async () => {
+  const { actions, issues, open, status, sync } = reminderFixture();
+  await sync(status);
+  open.unshift({ ...open[0], user: { login: 'other' }, number: 5 });
+  await sync(status);
+  const update = issues.update;
+  issues.update = async () => { throw new Error('update failed'); };
+  await assert.rejects(() => sync({ ...status, overdue: true }), /update failed/);
+  issues.update = update;
+  await sync({ ...status, overdue: true });
+  await sync({ ...status, overdue: true });
+  await sync(null);
+  assert.deepEqual(actions, ['create', 'comment', 'edit', 'closed']);
+});
+
+test('an already overdue auto-release notifies once when manual activation becomes necessary', async () => {
+  const { actions, comments, issues, status, sync } = reminderFixture();
+  const overdue = { ...status, overdue: true };
+  await sync({ ...overdue, manual: false });
+  const update = issues.update;
+  issues.update = async () => { throw new Error('update failed'); };
+  await assert.rejects(() => sync(overdue), /update failed/);
+  issues.update = update;
+  await sync({ ...overdue, target: 'c'.repeat(40) });
+  await sync({ ...overdue, target: 'd'.repeat(40) });
+  assert.deepEqual(actions, ['create', 'comment', 'edit', 'edit']);
+  assert.match(comments[0].body, /手動 activate/);
+});
+
+test('manual notification re-arms after a revert or a new production revision', async () => {
+  const { comments, status, sync } = reminderFixture();
+  const auto = { ...status, manual: false, overdue: true };
+  await sync(auto);
+  await sync({ ...auto, manual: true, target: 'c'.repeat(40) });
+  await sync({ ...auto, target: 'd'.repeat(40) });
+  await sync({ ...auto, manual: true, target: 'e'.repeat(40) });
+  assert.equal(comments.length, 2);
+  const next = { ...status, base: 'e'.repeat(40), target: 'f'.repeat(40) };
+  await sync(next);
+  await sync(next);
+  assert.equal(comments.length, 3);
+  for (const comment of comments) assert.match(comment.body, /手動 activate/);
+});
 
 test('maps each guarded action to the file it must replace', () => {
   assert.equal(requiredFileFor('activate-fonts'), FONT);

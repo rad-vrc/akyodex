@@ -177,6 +177,17 @@ const adoptedHierarchyMigrations = [
   },
 ];
 
+test('source CSV carries each category once, including parents and required achromatic', () => {
+  for (const row of readCategoryRows('ja')) {
+    const categories = splitCategories(row.Category);
+    assert.equal(new Set(categories).size, categories.length, `duplicate category: ${row.ID}`);
+    for (const category of categories) assertAncestors(categories, category);
+    if (categories.includes('色/白色系') || categories.includes('色/黒色系')) {
+      assert.ok(categories.includes('色/無彩色系'), `missing 色/無彩色系: ${row.ID}`);
+    }
+  }
+});
+
 test('keeps CSV and JSON categories identical in every language', () => {
   for (const language of ['ja', 'en', 'ko']) {
     const csvCategoriesById = new Map(

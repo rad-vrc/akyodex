@@ -140,6 +140,49 @@ export function ensureCategoryAncestors(value: string): string {
   return complete.every((token) => carried.has(token)) ? value : complete.join(',');
 }
 
+export const ACHROMATIC = '色/無彩色系';
+const ACHROMATIC_SOURCES = ['色/白色系', '色/黒色系'];
+
+// These exact paths drive auto-assignment. They can still be assigned and translated.
+export function isFixedColorPath(path: string): boolean {
+  return path === '色' || path === ACHROMATIC || ACHROMATIC_SOURCES.includes(path);
+}
+
+function requireMovablePath(path: string): void {
+  if (isFixedColorPath(path)) {
+    throw new CategoryOperationError(`「${path}」は無彩色系の自動付与に使うため、改名・移動・統合元への指定はできません。`);
+  }
+  requireEditable(path);
+}
+
+const MISSING_ACHROMATIC = '白色系・黒色系には無彩色系が必要です。先に「色/無彩色系」を作成してください。';
+
+export function requiresAchromatic(tokens: string[]): boolean {
+  return ACHROMATIC_SOURCES.some(color => tokens.includes(color));
+}
+
+// Validate the resulting registry, including categories with no assigned rows.
+function assertColorDependencies(input: CategoryDataset, dataset: CategoryDataset): void {
+  if (Object.hasOwn(dataset.translations, ACHROMATIC)) return;
+  const paths = listCategoryPaths(dataset);
+  if (requiresAchromatic(paths) && !paths.includes(ACHROMATIC)) {
+    if (categoryExists(input, ACHROMATIC)) {
+      throw new CategoryOperationError('白色系・黒色系が登録されているため「色/無彩色系」は削除・統合できません。');
+    }
+    throw new CategoryOperationError(MISSING_ACHROMATIC);
+  }
+}
+
+// One-way implication: gray can carry the achromatic tag on its own.
+export function withRequiredColors(tokens: string[]): string[] {
+  return requiresAchromatic(tokens) && !tokens.includes(ACHROMATIC) ? [...tokens, ACHROMATIC] : tokens;
+}
+
+// Use on the final row, never on the original conflict-detection snapshot.
+export function normalizeEntryCategories(value: string): string {
+  return withRequiredColors(withAncestors(splitCategoryCell(value))).join(',');
+}
+
 /**
  * Add `path` to a selection together with the ancestors it still lacks.
  *
@@ -154,7 +197,7 @@ export function selectCategoryPath(selected: string[], path: string): string[] {
     const ancestor = parts.slice(0, depth).join('/');
     if (!next.includes(ancestor)) next.push(ancestor);
   }
-  return next;
+  return withRequiredColors(next);
 }
 
 /**
@@ -164,6 +207,7 @@ export function selectCategoryPath(selected: string[], path: string): string[] {
  */
 export function toggleCategoryPath(selected: string[], path: string): string[] {
   if (selected.includes(path)) {
+    if (path === ACHROMATIC && requiresAchromatic(selected)) return selected;
     return selected.filter((token) => !isSelfOrDescendant(token, path));
   }
   return selectCategoryPath(selected, path);
@@ -562,6 +606,13 @@ function rewriteRecords(dataset: CategoryDataset, from: string, to: string | nul
       return to === null ? [] : [replacePathPrefix(token, from, to)];
     });
     const next = withAncestors(rewritten);
+    if (requiresAchromatic(next) && !next.includes(ACHROMATIC)) {
+      if (from === ACHROMATIC) {
+        throw new CategoryOperationError('白色系・黒色系を使用する場合は「色/無彩色系」が必要です。');
+      }
+      if (!categoryExists(dataset, ACHROMATIC)) throw new CategoryOperationError(MISSING_ACHROMATIC);
+      next.push(ACHROMATIC);
+    }
     if (!sameTokens(tokens, next)) changedRows += 1;
     record[column] = next.join(',');
   }
@@ -702,6 +753,7 @@ export function createCategory(
   dataset.translations[path] = composeTranslation(dataset, path, leaf);
   if (parentOf(path) === null) dataset.colors[path] = initialColor(dataset, path);
   const createdPaths = [...missing, path];
+  assertColorDependencies(input, dataset);
   return {
     dataset,
     changedRows: 0,
@@ -793,11 +845,11 @@ export function renameCategory(
   const from = validateCategoryPath(request.from, '現在のカテゴリ名');
   const to = validateCategoryPath(request.to, '新しいカテゴリ名');
   if (from === to) return translateCategory(input, { path: to, en: request.en, ko: request.ko });
+  requireMovablePath(from);
   const leaf = {
     en: validateTranslationLeaf(request.en, 'en', to),
     ko: validateTranslationLeaf(request.ko, 'ko', to),
   };
-  requireEditable(from);
   requireEditable(to);
   requireExisting(input, from, 'カテゴリ');
   if (to.startsWith(`${from}/`)) {
@@ -818,6 +870,7 @@ export function renameCategory(
   const target = composeTranslation(dataset, to, keepExistingLeaf(dataset, from, leaf));
   const changedRows = rewriteRecords(dataset, from, to);
   moveTranslations(dataset, from, to, target, { keepExistingTarget: false });
+  assertColorDependencies(input, dataset);
   const fromTop = parentOf(from) === null;
   const toTop = parentOf(to) === null;
   if (fromTop || toTop) {
@@ -838,7 +891,7 @@ export function mergeCategory(
   const from = validateCategoryPath(request.from, '統合元');
   const into = validateCategoryPath(request.into, '統合先');
   if (from === into) throw new CategoryOperationError('統合元と統合先が同じです');
-  requireEditable(from);
+  requireMovablePath(from);
   requireEditable(into);
   requireExisting(input, from, '統合元');
   requireExisting(input, into, '統合先');
@@ -854,6 +907,7 @@ export function mergeCategory(
   }
   const changedRows = rewriteRecords(dataset, from, into);
   moveTranslations(dataset, from, into, target, { keepExistingTarget: true });
+  assertColorDependencies(input, dataset);
   if (parentOf(from) === null) delete dataset.colors[from];
   return { dataset, changedRows, message: `Merge category ${from} into ${into} (${changedRows} rows)` };
 }
@@ -912,6 +966,7 @@ export function deleteCategory(input: CategoryDataset, request: { path: unknown 
     if (isSelfOrDescendant(key, path)) delete dataset.translations[key];
   }
   if (parentOf(path) === null) delete dataset.colors[path];
+  assertColorDependencies(input, dataset);
   return { dataset, changedRows, message: `Delete category ${path} (${changedRows} rows)` };
 }
 

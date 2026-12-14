@@ -6,7 +6,7 @@ import type { CategoryRowChange } from '@/lib/admin-catalog';
 import type { AkyoEditFields } from '@/lib/akyo-edit-fields';
 import { findCreateBlocker, planCategoryCreateLevels } from '@/lib/category-create-levels';
 import { ensureContrastForWhiteText } from '@/lib/akyo-data-helpers';
-import { isProtectedCategoryPath } from '@/lib/category-operations';
+import { isFixedColorPath, isProtectedCategoryPath } from '@/lib/category-operations';
 import type { AdminRole, AkyoData } from '@/types/akyo';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CategoryAssignPanel } from '../category-assign-panel';
@@ -467,13 +467,14 @@ export function CategoriesTab({
         ? editor.kind === 'create' && editor.parent === context.parent
         : editor.kind !== 'create' && editor.path === context.path);
     if (!matches) return null;
+    const fixedColor = editor.kind === 'rename' && isFixedColorPath(editor.path);
     const title =
       editor.kind === 'create'
         ? editor.parent
           ? `「${editor.parent}」の下にカテゴリを追加`
           : '最上位カテゴリを追加'
         : editor.kind === 'rename'
-          ? isOwner
+          ? isOwner && !fixedColor
             ? `「${editor.path}」の名前と対訳`
             : `「${editor.path}」の対訳`
           : editor.kind === 'recolor'
@@ -494,9 +495,11 @@ export function CategoriesTab({
               <label htmlFor={`${idBase}-ja`} className="block text-sm font-medium text-green-900 mb-1">
                 {editor.kind === 'create'
                   ? 'カテゴリ名（日本語）'
-                  : isOwner
-                    ? 'カテゴリ名（日本語、「/」で階層を変えると移動）'
-                    : 'カテゴリ名（日本語の変更はらどのみ）'}
+                  : fixedColor
+                    ? 'カテゴリ名（無彩色系の自動付与に使用）'
+                    : isOwner
+                      ? 'カテゴリ名（日本語、「/」で階層を変えると移動）'
+                      : 'カテゴリ名（日本語の変更はらどのみ）'}
               </label>
               <div className="flex items-center gap-1">
                 {editor.kind === 'create' && editor.parent && (
@@ -506,7 +509,7 @@ export function CategoriesTab({
                   id={`${idBase}-ja`}
                   type="text"
                   value={form.ja}
-                  disabled={busy || (editor.kind === 'rename' && !isOwner)}
+                  disabled={busy || fixedColor || (editor.kind === 'rename' && !isOwner)}
                   onChange={(event) => setForm((previous) => ({ ...previous, ja: event.target.value }))}
                   className="w-full px-3 py-2 border border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
                   placeholder={editor.kind === 'create' ? '例: ねこ' : ''}
@@ -875,7 +878,7 @@ export function CategoriesTab({
                         disabled={busy || loading}
                         className="px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                       >
-                        {untranslated ? '対訳を登録' : isOwner ? '改名・対訳' : '対訳'}
+                        {untranslated ? '対訳を登録' : isOwner && !isFixedColorPath(entry.path) ? '改名・対訳' : '対訳'}
                       </button>
                       {/* 色は最上位カテゴリの持ち物。子は親の色を継ぐので、ここには出さない */}
                       {depth === 0 && (
@@ -892,8 +895,8 @@ export function CategoriesTab({
                       <button
                         type="button"
                         onClick={() => openEditor({ kind: 'merge', path: entry.path })}
-                        disabled={busy || loading || !isOwner || locked}
-                        title={!isOwner ? OWNER_ONLY_TITLE : locked ? LOCKED_TITLE : undefined}
+                        disabled={busy || loading || !isOwner || locked || isFixedColorPath(entry.path)}
+                        title={isFixedColorPath(entry.path) ? '無彩色系の自動付与に使うため、統合元に指定できません' : !isOwner ? OWNER_ONLY_TITLE : locked ? LOCKED_TITLE : undefined}
                         className="px-3 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                       >
                         統合

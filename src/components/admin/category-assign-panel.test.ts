@@ -123,6 +123,28 @@ async function setup(options: { blockedIds?: Set<string>; categories?: Entry[] }
   };
 }
 
+test('required color has a translation-only editor and an explanation in detach mode', async () => {
+  const path = '色/無彩色系';
+  const h = await setup({ categories: [{ path, en: 'Color/Achromatic', ko: '색상/무채색', count: 0 }] });
+  try {
+    await h.click(h.listRowButton(path, '選択'));
+    const explanation = /白色系・黒色系.*無彩色系.*外せません/;
+    assert.equal(h.listRowButton(path, '統合').disabled, true);
+    assert.doesNotMatch(h.panel().textContent!, explanation);
+    await h.click(h.buttons('外す')[0]);
+    assert.match(h.panel().textContent!, explanation);
+    await h.click(h.buttons('付ける')[0]);
+    assert.doesNotMatch(h.panel().textContent!, explanation);
+    await h.click(h.listRowButton(path, '対訳'));
+    const input = (lang: string) => h.win.document.querySelector<HTMLInputElement>(`#category-editor-rename-${lang}`);
+    assert.equal(input('ja')?.disabled, true);
+    assert.equal(input('en')?.disabled, false);
+    assert.equal(input('ko')?.disabled, false);
+  } finally {
+    await h.cleanup();
+  }
+});
+
 test('select, toggle, commit one batch; committed rows are handed up and the list reloads', async () => {
   const h = await setup();
   try {

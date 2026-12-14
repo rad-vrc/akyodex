@@ -11,6 +11,23 @@ const akyo: AkyoData = {
   sourceUrl: 'https://vrchat.com/home/avatar/avtr_1', avatarUrl: 'https://vrchat.com/home/avatar/avtr_1',
 };
 
+test('bulk assignment cannot detach achromatic alone while white or black remains', () => {
+  const tokens = applyCategories([], ['色/黒色系'], 'attach');
+  assert.deepEqual(tokens, ['色', '色/黒色系', '色/無彩色系']);
+  assert.equal(changesUnderMode(tokens, ['色/無彩色系'], 'detach'), false);
+  assert.deepEqual(applyCategories(tokens, ['色/黒色系', '色/無彩色系'], 'detach'), ['色']);
+  assert.deepEqual(applyCategories(tokens, ['色'], 'detach'), []);
+});
+
+test('blocked detach preserves the original order and never stages a reorder-only edit', () => {
+  const tokens = ['色', '色/白色系', '色/無彩色系', 'ギミック・特殊'];
+  const next = applyCategories(tokens, ['色/無彩色系'], 'detach');
+  assert.deepEqual(next, tokens);
+  assert.equal(changesUnderMode(tokens, ['色/無彩色系'], 'detach'), false);
+  assert.equal(stageCategoryUpdate({ ...akyo, category: tokens.join(',') }, undefined, next), null);
+  assert.deepEqual(applyCategories([...tokens, '動物'], ['色/無彩色系', '動物'], 'detach'), tokens);
+});
+
 test('hasAllCategories: AND over the selected set, never true for an empty set', () => {
   assert.equal(hasAllCategories(['動物', '動物/うま'], ['動物', '動物/うま']), true);
   assert.equal(hasAllCategories(['動物'], ['動物', '動物/うま']), false);

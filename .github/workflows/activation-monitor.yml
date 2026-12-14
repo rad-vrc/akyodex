@@ -1,0 +1,36 @@
+name: Check production activation
+
+on:
+  workflow_run:
+    workflows: ['Deploy Cloudflare Workers Production']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '37 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: production-activation-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Never run a triggering workflow's code or consume its artifacts.
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            await require('./scripts/activation-monitor').monitor(github, context.repo)

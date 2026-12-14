@@ -22,6 +22,7 @@
 | Deploy Workers staging | `deploy-cloudflare-workers-staging.yml` | non-draft PR (`main`) | 最新PRを本番相当の共有Workers環境へデプロイ、ブラウザー用ソースマップをSentryへupload | `X-Akyodex-Worker-Tag`でSHAを照合、`/zukan`の実行されるscriptがCSPのnonceを持つか・`<html>`のSentryリリース名がSHAか確認 |
 | Lighthouse CI | `lighthouse-ci.yml` | PR (`main`) / manual | Lighthouse 13.4.1のモバイルsimulated計測を3回実行 | 中央値を記録し、重大な性能退行だけを予算で停止 |
 | Deploy Workers production | `deploy-cloudflare-workers-production.yml` | `main` push / dispatch | 本番候補のupload（ブラウザー用ソースマップのSentryへのuploadを含む）、手動activate、フォント更新のガード付き自動activate、Worker rollback | `main` pushだけでは本番trafficを変更しない。ソースマップはSentryへuploadしたあと配信物から消す |
+| Check production activation | `activation-monitor.yml` | 本番ワークフロー完了 / 4時間ごと / dispatch | 手動反映が必要な差分、24時間以上残る差分を検出 | 所有者宛ての GitHub Issue を自動作成・更新・解消。デプロイ権限なし |
 | Deploy Pages PR Preview | `deploy-cloudflare-pages-preview.yml` | non-draft same-repository PR (`main`) | PRごとの独立した読み取り専用Previewを作成 | Dependabotとfork PRは対象外 |
 | Conflict Check | `conflict-check.yml` | PR to `main`, push to `main` | `main` との競合をコメントで通知 | 競合解消時は古いコメントを削除 |
 | Sync JSON Data from CSV | `sync-json-data.yml` | `main` push (CSV / カテゴリ対訳変更時) / manual | JA→EN/KO CSV 再生成、CSV→JSON 変換、R2 アップロード、ISR 再検証 | GitHub へ自動コミットも行う |
@@ -126,6 +127,8 @@ Pages PR Previewが失敗またはtimeoutしたら、次を上から順に確認
 - productionの`NEXT_TAG_CACHE_D1`は`akyodex-next-tag-cache-production`を使用し、stagingのタグ無効化が本番キャッシュへ波及しないよう分離します。
 
 ### 本番activation手順
+
+本番タグと最新 main のファイル差分が自動反映の許可範囲外なら、監視が Issue で通知します。最初の未反映 main コミットから24時間経過後は許可範囲内の差分も対象です。新規コミットで時計はリセットしません。通知は1件にまとめ、手動反映待ちが24時間に達したときや、24時間超過の警告中に手動反映が必要になったときはコメントで再通知します。差分解消または警告条件から外れた場合は自動で閉じます。本番タグの取得失敗や履歴の分岐は監視ジョブの失敗として扱い、Issue は変更しません。
 
 1. `main`へのマージ後、`Upload production Worker candidate`が成功したことを確認する。
 2. Cloudflare Worker `akyodex-workers-production`へ、`ADMIN_PASSWORD_OWNER`、`ADMIN_PASSWORD_ADMIN`、`GITHUB_TOKEN`をsecretとして設定する。管理者の運用を変えないため、既存の本番管理者パスワードを維持する。

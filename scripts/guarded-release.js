@@ -41,13 +41,8 @@ function requiredFileFor(action) {
   return required;
 }
 
-/**
- * 本番 `base` と候補 `target` の差分が自動 activate してよい範囲に収まっているか。
- *
- * `required` が動いていることまで確かめるのは、何も差し替えるものが無いのに
- * activate して、main にある未 activate の変更を巻き込むのを防ぐため。
- */
-function inspectGuardedChanges(base, target, required, root = ROOT) {
+// Keep the monitor and the deployment gate on the same allow-list.
+function productionChanges(base, target, root = ROOT) {
   if (!COMMIT.test(base) || !COMMIT.test(target)) throw new Error('Expected full 40-character commit IDs');
   const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   try {
@@ -56,14 +51,22 @@ function inspectGuardedChanges(base, target, required, root = ROOT) {
     throw new Error('Production must be an ancestor of the candidate');
   }
   const records = git(['diff', '--no-renames', '--name-status', '-z', base, target, '--']).split('\0');
-  const changed = [];
+  const changes = [];
   for (let i = 0; i < records.length - 1; i += 2) {
     const [status, file] = records.slice(i, i + 2);
-    if (status !== 'M' || !RELEASABLE.has(file)) {
-      throw new Error(`Automatic activation blocked by changes outside the allow-list: ${status} ${file}`);
-    }
-    changed.push(file);
+    changes.push({ status, file, allowed: status === 'M' && RELEASABLE.has(file) });
   }
+  return changes;
+}
+
+/** 差し替える対象が変わっていないのに、ほかの未反映変更まで activate するのを防ぐ。 */
+function inspectGuardedChanges(base, target, required, root = ROOT) {
+  const changes = productionChanges(base, target, root);
+  const blocked = changes.find(change => !change.allowed);
+  if (blocked) {
+    throw new Error(`Automatic activation blocked by changes outside the allow-list: ${blocked.status} ${blocked.file}`);
+  }
+  const changed = changes.map(change => change.file);
   if (![required].flat().some((file) => changed.includes(file))) {
     throw new Error(`${required} has not changed; no automatic activation is needed`);
   }
@@ -203,7 +206,7 @@ async function main(command) {
   }
 }
 
-module.exports = { FONT, COLORS, requiredFileFor, inspectGuardedChanges, parseProductionRevision, assertProductionUnchanged, assertSyncedCandidate, findBuiltFont, verifyFontResponse, verifyFontStylesheet };
+module.exports = { FONT, COLORS, requiredFileFor, inspectGuardedChanges, productionChanges, currentProduction, parseProductionRevision, assertProductionUnchanged, assertSyncedCandidate, findBuiltFont, verifyFontResponse, verifyFontStylesheet };
 if (require.main === module) {
   main(process.argv[2]).catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
