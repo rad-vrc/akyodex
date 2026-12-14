@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-14T03:47:33.450Z",
-  "count": 1096,
+  "updatedAt": "2026-12-14T04:22:49.010Z",
+  "count": 1097,
   "data": [
     {
       "id": "0001",
@@ -13528,6 +13528,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_e617775d-0b89-4797-ab9f-3b5eb964c0a9",
       "urlUpdatedAt": "2026-12-12T16:06:53.162Z"
+    },
+    {
+      "id": "2113",
+      "entryType": "world",
+      "displaySerial": "0140",
+      "nickname": "秋のかくれ家~akyoとお散歩キャンプ",
+      "avatarName": "秋のかくれ家~akyoとお散歩キャンプ",
+      "category": "월드,지원 기기,지원 기기/PC,지원 기기/Quest(Android)",
+      "comment": "",
+      "author": "ky_chan",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_3fbaf34a-2b53-4ad4-a7c8-60b677c044fa",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_3fbaf34a-2b53-4ad4-a7c8-60b677c044fa",
+      "urlUpdatedAt": "2026-12-14T04:22:48.907Z"
     }
   ]
 }
