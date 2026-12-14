@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-14T04:22:49.010Z",
-  "count": 1097,
+  "updatedAt": "2026-12-14T07:24:07.055Z",
+  "count": 1098,
   "data": [
     {
       "id": "0001",
@@ -13541,6 +13541,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_3fbaf34a-2b53-4ad4-a7c8-60b677c044fa",
       "avatarUrl": "https://vrchat.com/home/world/wrld_3fbaf34a-2b53-4ad4-a7c8-60b677c044fa",
       "urlUpdatedAt": "2026-12-14T04:22:48.907Z"
+    },
+    {
+      "id": "2114",
+      "entryType": "avatar",
+      "displaySerial": "0958",
+      "nickname": "ランプAkyo",
+      "avatarName": "ランプあきょ",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),설비・가전・가구,소재・원재료,소재・원재료/유리,소재・원재료/금속,에너지,에너지/열,체격・형태・촉감,체격・형태・촉감/단단한,기믹・특수,기믹・특수/투명・반투명,색상,색상/무채색 계열,기믹・특수/발광",
+      "comment": "ついてきて！ここから先は、Akyoが道を照らすから！",
+      "author": "ky_chan",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_37486c87-53e7-4f93-914c-ae420bdb8295",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_37486c87-53e7-4f93-914c-ae420bdb8295",
+      "urlUpdatedAt": "2026-12-14T07:24:06.943Z"
     }
   ]
 }
