@@ -63,7 +63,7 @@ function generateReadings(data, tokenizer) {
     } else if (han.test(key)) {
       const reading = catalogSearchKey(tokenizer.tokenize(term.replaceAll('牛丼', 'ぎゅうどん'))
         .map(t => t.reading || t.surface_form).join(''));
-      if (/^[ぁ-ゖー]{2,}$/.test(reading)) output[key] = [reading];
+      if (/^[\u3041-\u3096ー]{2,}$/.test(reading)) output[key] = [reading];
     } else if (nouns.get(key)) {
       output[key] = [nouns.get(key)];
     }

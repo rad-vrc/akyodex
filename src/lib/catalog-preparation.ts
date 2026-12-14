@@ -78,7 +78,7 @@ export function buildCatalogSearchIndex(
     for (const label of normalized.split("/")) labels.add(label);
   }
   for (const label of labels) {
-    const first = label.match(/^[\p{Script=Han}々ぁ-ゖー]+/u)?.[0];
+    const first = label.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
     if (!first) continue;
     for (const alias of aliases[first] ?? []) {
       categories.add("/" + alias);

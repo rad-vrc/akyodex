@@ -35,6 +35,7 @@ test("search folds mixed kana, width and case to one key", () => {
   assert.equal(catalogSearchKey("   "), "");
   assert.equal(catalogSearchKey("ネコ"), catalogSearchKey("ねこ"));
   assert.equal(catalogSearchKey("ﾈｺ"), "ねこ");
+  assert.equal(catalogSearchKey("\u30A1\u30F6"), "\u3041\u3096");
 });
 
 test("prepareCatalogItemsInChunks builds exact filter indexes while yielding between long slices", async () => {
