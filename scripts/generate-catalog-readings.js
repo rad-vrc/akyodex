@@ -21,7 +21,7 @@ const preferred = new Map(Object.entries({
   幻獣: ['げんじゅう'], 大胸筋: ['だいきょうきん'], 雨音: ['あまおと'],
   白色系: ['しろいろけい', 'はくしょくけい'], 黒色系: ['くろいろけい', 'こくしょくけい'],
   緑色系: ['みどりいろけい', 'りょくしょくけい'], 虹色系: ['にじいろけい'],
-  白鳥: ['はくちょう'],
+  白鳥: ['はくちょう'], 無彩色系: ['むさいしょくけい'],
 }));
 
 const han = /\p{Script=Han}/u;
@@ -61,7 +61,9 @@ function generateReadings(data, tokenizer) {
     if (preferred.has(key)) {
       if (preferred.get(key).length) output[key] = preferred.get(key);
     } else if (han.test(key)) {
-      const reading = catalogSearchKey(tokenizer.tokenize(term.replaceAll('牛丼', 'ぎゅうどん'))
+      const corrected = term.replaceAll('牛丼', 'ぎゅうどん')
+        .replaceAll('着ぐるみ', 'きぐるみ').replaceAll('お頭', 'おかしら');
+      const reading = catalogSearchKey(tokenizer.tokenize(corrected)
         .map(t => t.reading || t.surface_form).join(''));
       if (/^[\u3041-\u3096ー]{2,}$/.test(reading)) output[key] = [reading];
     } else if (nouns.get(key)) {

@@ -25,6 +25,27 @@ interface SchedulerWithYield {
 
 const aliases: Readonly<Record<string, readonly string[]>> = readings;
 
+function categoryAliases(label: string): string[] {
+  const first = label.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
+  if (!first) return [];
+  const suffix = label.slice(first.length);
+  return (aliases[first] ?? []).map(alias => alias + suffix);
+}
+
+// For a slash query, compare adjacent levels of one path without expanding
+// every spelling combination during catalog preparation. Only the last
+// level may be a prefix, just as for a literal path.
+export function matchesCategoryPath(path: string, query: readonly string[]): boolean {
+  const labels = path.slice(1).split("/");
+  return labels.some((_, start) => start + query.length <= labels.length &&
+    query.every((part, i) => {
+      const label = labels[start + i];
+      const matches = (value: string) => i === query.length - 1
+        ? value.startsWith(part) : value === part;
+      return matches(label) || categoryAliases(label).some(matches);
+    }));
+}
+
 function addNameAliases(target: Set<string>, name: string): void {
   for (const word of japaneseTerms(name)) {
     for (const alias of aliases[word] ?? []) {
@@ -78,13 +99,11 @@ export function buildCatalogSearchIndex(
     for (const label of normalized.split("/")) labels.add(label);
   }
   for (const label of labels) {
-    const first = label.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
-    if (!first) continue;
-    for (const alias of aliases[first] ?? []) {
+    for (const alias of categoryAliases(label)) {
       categories.add("/" + alias);
       // A matching category confirms the boundary in カレーうしAkyo, but
       // neither ウミウシ nor りょうし alone is evidence for 牛Akyo.
-      if (first === label && names.some(name => name.endsWith(label + "akyo"))) {
+      if (names.some(name => name.endsWith(label + "akyo"))) {
         alternatives.add(alias + "akyo");
       }
     }

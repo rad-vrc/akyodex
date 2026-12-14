@@ -1,6 +1,6 @@
 import type { AkyoData, AkyoFilterOptions } from "@/types/akyo";
 import { getDisplaySerialNumber, resolveEntryType, selectLatestEntries } from "./akyo-entry";
-import { buildCatalogSearchIndex, parseCatalogMultiValueField } from "./catalog-preparation";
+import { buildCatalogSearchIndex, matchesCategoryPath, parseCatalogMultiValueField } from "./catalog-preparation";
 import { catalogSearchKey } from "./catalog-search-key";
 
 export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOptions, sortAsc = true): AkyoData[] {
@@ -84,6 +84,7 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
   // Filter by search query (using pre-computed _searchIndex for performance)
   if (query) {
     const categoryPrefix = "/" + query;
+    const levels = query.includes("/") ? query.split("/") : null;
     const nameQuery = query.replace(/あきょう(?=\d*$)/, "akyo");
     filtered = filtered.filter((akyo) => {
       const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
@@ -91,6 +92,7 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
       // 牛 inside 海牛 or うし inside ぼうし via a generated spelling.
       return index.partial.some(value => value.includes(query)) ||
         index.categories.some(path => path.includes(categoryPrefix)) ||
+        (levels && index.categories.some(path => matchesCategoryPath(path, levels))) ||
         index.aliases.includes(query) ||
         (nameQuery !== query && (index.partial.some(value => value.includes(nameQuery)) ||
           index.aliases.includes(nameQuery)));

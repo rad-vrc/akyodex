@@ -12,6 +12,7 @@ export function japaneseTerms(value: string): string[] {
   for (const term of terms.slice()) {
     const stem = term.replace(/^まめ|まめ$/g, "");
     if (stem && stem !== term) terms.push(stem);
+    if (term !== "着ぐるみ" && term.includes("着ぐるみ")) terms.push("着ぐるみ");
   }
   return terms;
 }

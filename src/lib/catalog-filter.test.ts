@@ -57,6 +57,45 @@ test('category matches must begin at a hierarchy boundary; names and authors sta
   }
 });
 
+test('category aliases preserve adjacency, complete intermediate labels and final prefixes', () => {
+  const rows = [
+    item('0001', '動物/うし', '作者'),
+    item('0002', '動物/ねこ,別/うし', '作者'),
+    item('0003', '動物/ウミウシ', '作者'),
+    item('0004', '飲食/食べ物/野菜/きゅうり', '作者'),
+  ];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['どうぶつ/うし', '動物/牛', 'ドウブツ/牛']) {
+      assert.deepEqual(search(q), ['0001'], q);
+    }
+    assert.deepEqual(search('どうぶつ/う'), ['0001', '0003']);
+    assert.deepEqual(search('たべもの/やさい/胡'), ['0004']);
+    for (const q of ['ぶつ/牛', 'どう/牛', 'どうぶつ/し', 'いんしょく/胡瓜']) {
+      assert.deepEqual(search(q), [], q);
+    }
+  }
+});
+
+test('color and costume readings match the literal spellings including compound names', () => {
+  const rows = [
+    item('0001', '色/無彩色系', '作者'),
+    { ...item('0002', '', '作者'), nickname: '着ぐるみAkyoくん' },
+    { ...item('0003', '', '作者'), nickname: 'くまさん着ぐるみAkyo' },
+    { ...item('0004', '', '作者'), nickname: '着ぐるみお頭Akyo' },
+  ];
+  const search = (searchQuery: string) => ids(filterCatalog(rows, { searchQuery }));
+  for (const q of ['むさいしょくけい', '無彩色系', 'いろ/むさいしょくけい']) {
+    assert.deepEqual(search(q), ['0001'], q);
+  }
+  for (const q of ['着ぐるみ', 'きぐるみ']) {
+    assert.deepEqual(search(q), ['0002', '0003', '0004'], q);
+  }
+  assert.deepEqual(search('くまさんきぐるみ'), ['0003']);
+  assert.deepEqual(search('きぐるみおかしら'), ['0004']);
+  assert.deepEqual(search('ちゃくぐるみ'), []);
+});
+
 test('only expand a name suffix when its category confirms the word', () => {
   const rows = [
     { ...item('0001', '動物/うし', '作者'), nickname: 'カレーうしAkyo' },
