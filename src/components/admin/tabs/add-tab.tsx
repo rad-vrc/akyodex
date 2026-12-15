@@ -886,9 +886,13 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
               value={formData.searchAliases}
               maxLength={MAX_SEARCH_ALIASES_LENGTH}
               onChange={(e) => handleInputChange('searchAliases', e.target.value)}
+              aria-describedby="add-search-aliases-hint"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg"
               placeholder="例: あしながきつね, さきょん, sAKYOn"
             />
+            <span id="add-search-aliases-hint" className="sr-only">
+              カンマ区切りで複数入力できます
+            </span>
           </div>
 
           {/* アバター名 */}

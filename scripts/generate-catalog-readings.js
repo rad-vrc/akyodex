@@ -15,6 +15,7 @@ const preferred = new Map(Object.entries({
   やきいも: ['焼き芋', '焼芋', '焼きいも'], かがみもち: ['鏡餅', '鏡もち'],
   たこやき: ['たこ焼き'], もち: ['餅'], こたつ: ['炬燵'], さくら: ['桜'],
   ちょこ: [], ろぼ: [], ましん: [], まま: [], むきむき: [], ぼうまん: [], ひなた: [], おじさん: [],
+  おでん: [], とらうま: [],
   くらげ: ['海月', '水母'], りんご: ['林檎'], ゆきだるま: ['雪だるま', '雪達磨'],
   そらまめ: ['空豆'], みそしる: ['味噌汁'], すし: ['寿司', '鮨'],
   あじのり: ['味海苔'], もも: ['桃'], まんじゅう: ['饅頭'], のり: ['海苔'],
@@ -84,8 +85,9 @@ function readCompound(term, tokenizer) {
 
 const han = /\p{Script=Han}/u;
 
-// Store embedded readings against their *source* name. A standalone noun
-// elsewhere in the catalog must not license a split inside a verb or suffix.
+// Store embedded readings and multi-kanji trailing nouns under `@<source>`
+// against their *source* name. A standalone noun elsewhere in the catalog must
+// not license a split inside a verb or suffix.
 function embeddedReadings(term, tokenizer) {
   const key = catalogSearchKey(term);
   if (!/.\p{Script=Han}/u.test(key)) return [];
@@ -148,6 +150,8 @@ function uniqueNouns(tokenizer, lookupTerms) {
       const key = catalogSearchKey(reading);
       if (!lookupTerms.has(key) || key.length < 2) continue;
       const spelling = catalogSearchKey(surface);
+      // Skip malformed IPADIC records whose surface is longer than its reading (e.g. 肉はさみ -> ニク).
+      if (spelling.length > key.length) continue;
       let set = candidates.get(key);
       if (!set) {
         set = new Set();
@@ -186,10 +190,11 @@ function compoundKanjiVariants(key, rawTerm, kanaKanji) {
   const embedded = new Set();
 
   // 1. Honorific お + known kana noun (e.g. おだんご -> お団子, 団子).
-  //    Require literal hiragana お so katakana loanwords (オリジン, オレンジ) never trigger.
+  //    Require literal hiragana お so katakana loanwords (オリジン, オレンジ) never trigger,
+  //    and require a 3+ kana stem or explicit preferred stem so おでん never becomes お伝.
   if (!han.test(key) && rawTerm.startsWith('お') && key.length >= 3) {
     const stem = key.slice(1);
-    const stemKanji = kanaKanji.get(stem);
+    const stemKanji = (preferred.has(stem) || stem.length >= 3) ? kanaKanji.get(stem) : undefined;
     if (stemKanji) {
       for (const s of stemKanji) {
         spellings.add('お' + s);
@@ -250,13 +255,14 @@ function compoundKanjiVariants(key, rawTerm, kanaKanji) {
     }
   }
 
-  // 4. Two-word pure-kana compound of known unambiguous words (もも + まんじゅう -> 桃饅頭, 桃まんじゅう)
+  // 4. Two-word pure-kana compound of known unambiguous words (もも + まんじゅう -> 桃饅頭, 桃まんじゅう).
+  //    Skip reduplicatives (left === right) so もちもち never becomes 餅餅.
   if (!han.test(key) && HIRAGANA_ONLY_PATTERN.test(rawTerm) && key.length >= 4) {
     let best = null;
     for (let cut = 2; cut <= key.length - 2; cut += 1) {
       const left = key.slice(0, cut);
       const right = key.slice(cut);
-      if (!kanaKanji.has(left) || !kanaKanji.has(right)) continue;
+      if (left === right || !kanaKanji.has(left) || !kanaKanji.has(right)) continue;
       const score = Math.min(left.length, right.length) * 100 + left.length;
       if (!best || score > best.score) best = { left, right, score };
     }

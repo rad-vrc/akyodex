@@ -58,6 +58,8 @@ test("アバターとワールドの検索用別名を表示名とは別の欄�
     const inputTag = markup.match(/<input[^>]*id="edit-search-aliases"[^>]*>/)?.[0] ?? "";
     assert.match(inputTag, /value="あしながきつね,sAKYOn"/);
     assert.match(inputTag, /placeholder="例: あしながきつね, さきょん, sAKYOn"/);
+    assert.match(inputTag, /aria-describedby="edit-search-aliases-hint"/);
+    assert.match(markup, /id="edit-search-aliases-hint"[^>]*class="sr-only"/);
   }
 });
 

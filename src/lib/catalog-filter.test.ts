@@ -30,7 +30,7 @@ function replaceReadings(values: Record<string, string[]>) {
 before(() => replaceReadings(fixture));
 after(() => replaceReadings(original));
 
-const item = (id: string, category: string, author: string, entryType: 'avatar' | 'world' = 'avatar'): AkyoData => ({
+const item = (id: string, category: string, author: string, entryType: 'avatar' | 'world' | 'booth' = 'avatar'): AkyoData => ({
   id, nickname: 'テストAkyo', avatarName: 'Test', category, author, entryType,
   appearance: '', attribute: category, creator: author, comment: '', notes: '', avatarUrl: '',
 });
@@ -87,7 +87,20 @@ test('category matches require exact labels or hierarchy paths; names and author
     assert.deepEqual(search('牛'), ['0002']);
     assert.deepEqual(search('/うし'), ['0002']);
     assert.deepEqual(search('/動物/牛'), ['0002']);
+    assert.deepEqual(search('動物/'), ['0002', '0003', '0007']);
+    assert.deepEqual(search('パロディ/超かぐや姫'), []);
     assert.deepEqual(ids(filterCatalog(input, { searchQuery: 'ウシ', categories: ['動物/うし'] })), ['0002']);
+  }
+});
+
+test('trailing punctuation on category labels stays optional for exact category search', () => {
+  const rows = [item('0001', 'パロディ/超かぐや姫！', '作者')];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['超かぐや姫', '超かぐや姫！', 'パロディ/超かぐや姫']) {
+      assert.deepEqual(search(q), ['0001'], q);
+    }
+    assert.deepEqual(search('超かぐや'), []);
   }
 });
 
@@ -275,17 +288,18 @@ test('single kanji only match exact category labels or explicit short aliases', 
 
 test('manual search aliases inherit the Akyo suffix only on Akyo-named avatars', () => {
   const rows = [
-    { ...item('0001', '', '作者'), nickname: '特殊読Akyo', searchAliases: 'ぴよ, Piyo, 鶴' },
+    { ...item('0001', '', '作者'), nickname: '特殊読Akyo', searchAliases: 'ぴよ, Piyo, 鶴, 여우' },
     { ...item('0002', '', '作者'), nickname: '特殊読Akyo2', searchAliases: 'ぴよ' },
     { ...item('0003', 'ワールド', '作者', 'world'), nickname: '星空', avatarName: '', searchAliases: 'ぷらねっと' },
     { ...item('0004', 'ワールド', '作者', 'world'), nickname: 'あつめて！Akyo', avatarName: 'あつめて！Akyo', searchAliases: 'あつめ' },
+    { ...item('0005', 'Booth', '作者', 'booth'), nickname: 'グッズAkyo', avatarName: '', searchAliases: 'ぶーす' },
   ];
   for (const input of [rows, prepareCatalogItems(rows)]) {
     const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
-    for (const q of ['ぴよ', 'ぴよAkyo', 'ぴよあきょう']) {
+    for (const q of ['ぴよ', 'ぴよAkyo', 'ぴよ Akyo', 'ぴよあきょう', 'ぴよ あきょう']) {
       assert.deepEqual(search(q), ['0001', '0002'], q);
     }
-    for (const q of ['Piyo', 'PiyoAkyo', 'Piyo Akyo', 'Piyo あきょう', '鶴', '鶴Akyo']) {
+    for (const q of ['Piyo', 'PiyoAkyo', 'Piyo Akyo', 'Piyo あきょう', '鶴', '鶴Akyo', '여우', '여우 Akyo']) {
       assert.deepEqual(search(q), ['0001'], q);
     }
     for (const q of ['ぴよAkyo2', 'ぴよあきょう２']) {
@@ -293,7 +307,8 @@ test('manual search aliases inherit the Akyo suffix only on Akyo-named avatars',
     }
     assert.deepEqual(search('ぷらねっと'), ['0003']);
     assert.deepEqual(search('あつめ'), ['0004']);
-    for (const q of ['鶴丸', 'ぴよAkyo3', 'ぷらねっとAkyo', 'あつめAkyo', 'あつめあきょう']) {
+    assert.deepEqual(search('ぶーす'), ['0005']);
+    for (const q of ['鶴丸', 'ぴよAkyo3', 'ぷらねっとAkyo', 'あつめAkyo', 'あつめあきょう', 'ぶーすAkyo']) {
       assert.deepEqual(search(q), [], q);
     }
   }

@@ -89,6 +89,7 @@ test('common kana names, spelling variants and compounds resolve to kanji withou
     'あじのり', 'ももまんじゅう', '水まんじゅう', 'しばいぬ', 'かしわもち', 'たまねぎ',
     'えびフライ', 'おつきみ', 'おじぞう', 'おに', 'おおかみ', 'ひなた', 'オリジン', 'オレンジ',
     'アーキョおじさん', 'ふとんきつね', 'きつね', 'くりまんじゅう', 'おだんご', 'だんご',
+    'おでん', 'おにく', 'とらうま', 'もちもち',
   ].map(nickname => ({ nickname: nickname + 'Akyo' }));
   const readings = generateReadings(fixtures, tokenizer);
   assert.deepEqual(readings.あじのり, ['味海苔']);
@@ -119,6 +120,11 @@ test('common kana names, spelling variants and compounds resolve to kanji withou
   assert.equal(readings.利刃, undefined);
   assert.equal(readings.櫺子, undefined);
   assert.equal(readings.叔父さん, undefined);
+  assert.equal(readings.おでん, undefined);
+  assert.equal(readings.とらうま, undefined);
+  assert.equal(readings.もちもち, undefined);
+  assert.equal(readings.おにく, undefined);
+  assert.equal(readings.肉はさみ, undefined);
 });
 
 test('readings use catalog vocabulary, not authors, comments or ambiguous reverse guesses', () => {

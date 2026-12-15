@@ -84,6 +84,8 @@ test('検索用別名を下書きから復元する', async () => {
     assert.match(label?.textContent ?? '', /検索用別名\s*※特殊な読み方・通称がある場合のみ/);
     assert.equal(input?.value, 'あしながきつね,sAKYOn');
     assert.equal(input?.placeholder, '例: あしながきつね, さきょん, sAKYOn');
+    assert.equal(input?.getAttribute('aria-describedby'), 'add-search-aliases-hint');
+    assert.ok(screen.win.document.querySelector('#add-search-aliases-hint.sr-only'));
   } finally {
     await screen.cleanup();
   }

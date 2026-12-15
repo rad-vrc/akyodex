@@ -48,6 +48,8 @@ function categoryForms(label: string): CategoryForms {
   const cached = labelCache.get(label);
   if (cached) return cached;
   const literal = new Set<string>([label]);
+  const trimmedPunctuation = label.replace(/[!?]+$/u, "");
+  if (trimmedPunctuation) literal.add(trimmedPunctuation);
   const inferred = new Set<string>();
   for (const item of label.split("・")) {
     if (item) literal.add(item);
@@ -91,14 +93,15 @@ function categoryForms(label: string): CategoryForms {
 }
 
 // For a slash query, compare adjacent levels of one path without expanding
-// every spelling combination during catalog preparation. Every level requires
-// an exact match against a label form or its reading alias.
+// every spelling combination during catalog preparation. Every non-empty level
+// requires an exact match; a trailing slash (final empty part) matches any child.
 export function matchesCategoryPath(path: string, query: readonly string[]): boolean {
   // The initial slash marks the root, not a parent/child relationship.
   if (!path.includes("/", 1)) return false;
   const labels = path.slice(1).split("/");
   return labels.some((_, start) => start + query.length <= labels.length &&
     query.every((part, i) => {
+      if (i === query.length - 1 && part === "") return true;
       const label = labels[start + i];
       const forms = categoryForms(label);
       return forms.literal.includes(part) || forms.inferred.includes(part);
@@ -168,7 +171,7 @@ export function buildCatalogSearchIndex(
       } else if (!/akyo\d*$/.test(key)) {
         for (const ending of endings) {
           alternatives.add(key + ending);
-          if (/[a-z0-9]$/.test(key)) alternatives.add(`${key} ${ending}`);
+          alternatives.add(`${key} ${ending}`);
         }
       }
     }

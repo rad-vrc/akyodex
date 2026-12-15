@@ -549,9 +549,13 @@ export function EditModal({
                   value={formData.searchAliases}
                   maxLength={MAX_SEARCH_ALIASES_LENGTH}
                   onChange={(e) => handleInputChange('searchAliases', e.target.value)}
+                  aria-describedby="edit-search-aliases-hint"
                   className={`mt-2 ${INPUT_CLASS}`}
                   placeholder="例: あしながきつね, さきょん, sAKYOn"
                 />
+                <span id="edit-search-aliases-hint" className="sr-only">
+                  カンマ区切りで複数入力できます
+                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
