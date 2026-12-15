@@ -1,5 +1,5 @@
 import type { AkyoData, CatalogSearchIndex } from "@/types/akyo";
-import { formatDisplayId } from "@/lib/akyo-entry";
+import { formatDisplayId, resolveEntryType } from "@/lib/akyo-entry";
 import readings from "./catalog-readings.json";
 import { catalogSearchKey, japaneseTerms } from "./catalog-search-key";
 
@@ -153,9 +153,11 @@ export function buildCatalogSearchIndex(
     ...names, catalogSearchKey(akyo.author || akyo.creator),
   ];
   const alternatives = new Set<string>();
-  const endings = new Set(
-    names.map(name => name.match(/akyo\d*$/)?.[0]).filter((value): value is string => Boolean(value)),
-  );
+  const endings = resolveEntryType(akyo) === "avatar"
+    ? new Set(
+      names.map(name => name.match(/akyo\d*$/)?.[0]).filter((value): value is string => Boolean(value)),
+    )
+    : new Set<string>();
   if (akyo.searchAliases) {
     for (const alias of parseCatalogMultiValueField(akyo.searchAliases.replaceAll("，", ","))) {
       const key = catalogSearchKey(alias);

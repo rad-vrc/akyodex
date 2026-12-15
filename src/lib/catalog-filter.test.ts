@@ -273,11 +273,12 @@ test('single kanji only match exact category labels or explicit short aliases', 
   }
 });
 
-test('manual search aliases inherit the Akyo suffix on Akyo-named entries', () => {
+test('manual search aliases inherit the Akyo suffix only on Akyo-named avatars', () => {
   const rows = [
     { ...item('0001', '', '作者'), nickname: '特殊読Akyo', searchAliases: 'ぴよ, Piyo, 鶴' },
     { ...item('0002', '', '作者'), nickname: '特殊読Akyo2', searchAliases: 'ぴよ' },
     { ...item('0003', 'ワールド', '作者', 'world'), nickname: '星空', avatarName: '', searchAliases: 'ぷらねっと' },
+    { ...item('0004', 'ワールド', '作者', 'world'), nickname: 'あつめて！Akyo', avatarName: 'あつめて！Akyo', searchAliases: 'あつめ' },
   ];
   for (const input of [rows, prepareCatalogItems(rows)]) {
     const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
@@ -291,7 +292,8 @@ test('manual search aliases inherit the Akyo suffix on Akyo-named entries', () =
       assert.deepEqual(search(q), ['0002'], q);
     }
     assert.deepEqual(search('ぷらねっと'), ['0003']);
-    for (const q of ['鶴丸', 'ぴよAkyo3', 'ぷらねっとAkyo']) {
+    assert.deepEqual(search('あつめ'), ['0004']);
+    for (const q of ['鶴丸', 'ぴよAkyo3', 'ぷらねっとAkyo', 'あつめAkyo', 'あつめあきょう']) {
       assert.deepEqual(search(q), [], q);
     }
   }
