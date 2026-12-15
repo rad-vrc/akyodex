@@ -81,6 +81,46 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
   }
 });
 
+test('common kana names, spelling variants and compounds resolve to kanji without false conversions', async () => {
+  const dicPath = path.dirname(require.resolve('kuromoji/dict/tid_pos.dat.gz'));
+  const tokenizer = await new Promise((resolve, reject) =>
+    kuromoji.builder({ dicPath }).build((err, result) => err ? reject(err) : resolve(result)));
+  const fixtures = [
+    'あじのり', 'ももまんじゅう', '水まんじゅう', 'しばいぬ', 'かしわもち', 'たまねぎ',
+    'えびフライ', 'おつきみ', 'おじぞう', 'おに', 'おおかみ', 'ひなた', 'オリジン', 'オレンジ',
+    'アーキョおじさん', 'ふとんきつね', 'きつね', 'くりまんじゅう', 'おだんご', 'だんご',
+  ].map(nickname => ({ nickname: nickname + 'Akyo' }));
+  const readings = generateReadings(fixtures, tokenizer);
+  assert.deepEqual(readings.あじのり, ['味海苔']);
+  assert.deepEqual(readings['@あじのり'], ['海苔']);
+  assert.ok(readings.ももまんじゅう?.includes('桃饅頭'));
+  assert.ok(readings.ももまんじゅう?.includes('桃まんじゅう'));
+  assert.deepEqual(readings['@ももまんじゅう'], ['饅頭']);
+  assert.deepEqual(readings.水まんじゅう, ['みずまんじゅう', '水饅頭']);
+  assert.deepEqual(readings['@水まんじゅう'], ['饅頭']);
+  assert.ok(readings.しばいぬ?.includes('柴犬'));
+  assert.ok(readings.かしわもち?.includes('柏餅'));
+  assert.ok(readings.たまねぎ?.includes('玉ねぎ'));
+  assert.ok(readings.たまねぎ?.includes('玉葱'));
+  assert.deepEqual(readings.えびふらい, ['海老ふらい']);
+  assert.deepEqual(readings.おつきみ, ['お月見', '月見']);
+  assert.deepEqual(readings.月見, ['つきみ']);
+  assert.deepEqual(readings.お月見, ['おつきみ']);
+  assert.deepEqual(readings.鬼, ['おに']);
+  assert.deepEqual(readings.狼, ['おおかみ']);
+  assert.ok(readings.ふとんきつね?.includes('布団狐'));
+  assert.ok(readings.ふとんきつね?.includes('布団きつね'));
+  assert.deepEqual(readings.おだんご, ['お団子', '団子']);
+  assert.deepEqual(readings.団子, ['だんご']);
+  assert.equal(readings.ひなた, undefined);
+  assert.equal(readings.おりじん, undefined);
+  assert.equal(readings.おれんじ, undefined);
+  assert.equal(readings.あーきょおじさん, undefined);
+  assert.equal(readings.利刃, undefined);
+  assert.equal(readings.櫺子, undefined);
+  assert.equal(readings.叔父さん, undefined);
+});
+
 test('readings use catalog vocabulary, not authors, comments or ambiguous reverse guesses', () => {
   const records = [
     ['桟橋', 'サンバシ'], ['桟橋', 'サンバシ'], ['橋', 'ハシ'], ['箸', 'ハシ'],
