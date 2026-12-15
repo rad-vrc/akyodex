@@ -66,6 +66,13 @@ test('aliases round-trip through pending updates; old tabs preserve them and sta
   assert.equal((await clear.json()).data[0].searchAliases, undefined);
 });
 
+test('separator-only aliases do not expand a legacy CSV', async () => {
+  const f = fixture();
+  f.updates[0].changes.searchAliases = ' ，,、 ';
+  assert.equal((await processAkyoBatchUpdate(f.updates, f.dependencies)).status, 200);
+  assert.deepEqual(f.commits[0].header, header);
+});
+
 test('rejects invalid aliases before writing any part of the batch', async () => {
   const f = fixture();
   for (const raw of ['x'.repeat(257), 'a\nb', '=1+2']) {

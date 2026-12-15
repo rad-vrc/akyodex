@@ -459,7 +459,7 @@ function main() {
         explicitDisplaySerial || (entryType === "avatar" ? id : undefined),
       nickname: row[headerMap["Nickname"]],
       avatarName: row[headerMap["AvatarName"]],
-      searchAliases: row[headerMap["SearchAliases"]] || undefined,
+      searchAliases: row[headerMap["SearchAliases"]]?.trim() || undefined,
       category: row[headerMap["Category"]],
       comment: row[headerMap["Comment"]],
       author: row[headerMap["Author"]],

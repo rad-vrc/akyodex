@@ -138,7 +138,7 @@ function parseCsvToAkyoData(csvText: string): AkyoData[] {
       displaySerial: rawRow['DisplaySerial'] || undefined,
       nickname: rawRow['Nickname'] ?? '',
       avatarName: rawRow['AvatarName'] ?? '',
-      searchAliases: rawRow['SearchAliases'] || undefined,
+      searchAliases: rawRow['SearchAliases']?.trim() || undefined,
       category,
       comment: normalizeLineEndings(rawRow['Comment'] ?? ''),
       author: rawRow['Author'] ?? '',

@@ -517,7 +517,7 @@ function parseCsv(filePath) {
 
   if (!records.length) throw new Error(`Empty CSV: ${filePath}`);
 
-  const header = records[0];
+  const header = records[0].map(name => name.trim() === 'SearchAliases' ? 'SearchAliases' : name);
   const expectedColumns = header.length;
 
   for (let i = 0; i < records.length; i += 1) {
@@ -652,7 +652,11 @@ function main() {
     outRow[idx.ID] = id;
     outRow[idx.Nickname] = nickname;
     outRow[idx.AvatarName] = String(jaRow[jaIdx.AvatarName] || '');
-    if (idx.SearchAliases >= 0) outRow[idx.SearchAliases] = jaRow[jaIdx.SearchAliases] || '';
+    if (idx.SearchAliases >= 0) {
+      // A legacy JA file has no opinion about aliases. An explicit blank clears them.
+      const aliases = jaIdx.SearchAliases >= 0 ? jaRow[jaIdx.SearchAliases] : existingEnRow?.[idx.SearchAliases];
+      outRow[idx.SearchAliases] = aliases?.trim() || '';
+    }
     outRow[idx.Category] = category;
     outRow[idx.Comment] = comment;
     outRow[idx.Author] = String(jaRow[jaIdx.Author] || '');

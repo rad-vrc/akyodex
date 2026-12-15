@@ -873,7 +873,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
             )}
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <label htmlFor="add-search-aliases" className="block text-gray-700 text-sm font-medium mb-1">
               検索用別名（任意・カンマ区切り）
             </label>

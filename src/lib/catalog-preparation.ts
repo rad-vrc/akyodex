@@ -138,7 +138,14 @@ export function buildCatalogSearchIndex(
     catalogSearchKey(akyo.id), catalogSearchKey(formatDisplayId(akyo)),
     ...names, catalogSearchKey(akyo.author || akyo.creator),
   ];
-  const alternatives = new Set(parseCatalogMultiValueField(akyo.searchAliases || "").map(catalogSearchKey));
+  const alternatives = new Set<string>();
+  if (akyo.searchAliases) {
+    for (const alias of parseCatalogMultiValueField(akyo.searchAliases.replaceAll("，", ","))) {
+      const key = catalogSearchKey(alias);
+      alternatives.add(key);
+      if (/あきょう\d*$/.test(key)) alternatives.add(key.replace(/あきょう(?=\d*$)/, "akyo"));
+    }
+  }
   for (const name of names) addNameAliases(alternatives, name);
 
   // Leading slash makes every hierarchy boundary equivalent, including the root.

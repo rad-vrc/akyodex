@@ -65,7 +65,7 @@ function normalizeAkyoCsvShape(header: string[], dataRecords: string[][]): {
   header: string[];
   dataRecords: string[][];
 } {
-  const normalizedHeader = [...header];
+  const normalizedHeader = header.map(name => name.trim() === SEARCH_ALIASES_COLUMN ? SEARCH_ALIASES_COLUMN : name);
 
   for (const column of AKYO_EXTENDED_COLUMNS) {
     if (!normalizedHeader.includes(column)) {
@@ -260,7 +260,7 @@ export function parseCsvToAkyoData(csvText: string): AkyoData[] {
       appearance: '', // Removed field
       nickname: rawRow['Nickname'] ?? '',
       avatarName: rawRow['AvatarName'] ?? '',
-      searchAliases: rawRow[SEARCH_ALIASES_COLUMN] || undefined,
+      searchAliases: rawRow[SEARCH_ALIASES_COLUMN]?.trim() || undefined,
 
       // Standardized fields
       category,

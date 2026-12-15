@@ -62,6 +62,7 @@ function toCatalogRecord(item: AkyoData): CatalogRecordV1 | undefined {
   if (entryType !== "avatar" && !nickname) return undefined;
 
   const sourceUrl = optionalString(getAkyoSourceUrl(item));
+  const searchAliases = optionalString(item.searchAliases);
   const displaySerial = optionalString(item.displaySerial);
   const legacyAvatarUrl = optionalString(item.avatarUrl);
   const avatarUrl =
@@ -77,7 +78,7 @@ function toCatalogRecord(item: AkyoData): CatalogRecordV1 | undefined {
       : {}),
     nickname,
     avatarName,
-    ...(item.searchAliases ? { searchAliases: item.searchAliases } : {}),
+    ...(searchAliases ? { searchAliases } : {}),
     category: item.category || item.attribute || "",
     comment: item.comment || item.notes || "",
     author: item.author || item.creator || "",

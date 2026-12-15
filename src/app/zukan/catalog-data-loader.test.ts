@@ -42,7 +42,7 @@ test("entry aliases are searchable only on the assigned world across languages",
   const world = { ...createAkyo("0001"), entryType: "world" as const, avatarName: "", nickname: "星空", category: "ワールド" };
   for (const lang of ["ja", "en", "ko"] as const) {
     const payload = await createCatalogPayload(lang, [
-      { ...world, searchAliases: "ぷらねっと,Night Sky,山羊" }, { ...world, id: "0002" },
+      { ...world, searchAliases: "ぷらねっと,Night Sky,山羊，くらばあきょう" }, { ...world, id: "0002" },
     ]);
     assert.ok(!Object.hasOwn(payload.data[1], "searchAliases"));
     const { items } = await loadCompleteCatalogData({
@@ -52,7 +52,7 @@ test("entry aliases are searchable only on the assigned world across languages",
     const prepared = await prepareCatalogItemsInChunks(items);
     assert.equal(items[0].nickname, world.nickname);
     for (const data of [items, prepared]) {
-      for (const searchQuery of ["プラネ", "night s", "山羊"]) {
+      for (const searchQuery of ["プラネ", "night s", "山羊", "くらばAkyo", "クラバあきょう"]) {
         assert.deepEqual(filterCatalog(data, { searchQuery }).map(x => x.id), ["0001"]);
       }
       for (const searchQuery of ["らねっと", "山"]) {

@@ -64,7 +64,10 @@ export async function processAkyoBatchUpdate(
     if (!parsed.success) return jsonError(`#${draft.changes.id}: ${parsed.error}`, parsed.status);
     if (ids.has(parsed.data.id)) return jsonError(`ID ${parsed.data.id} が重複しています`, 400);
     ids.add(parsed.data.id);
-    drafts.push(draft);
+    drafts.push({
+      original: draft.original,
+      changes: { ...draft.changes, searchAliases: parsed.data.searchAliases ?? '' },
+    });
   }
 
   try {
