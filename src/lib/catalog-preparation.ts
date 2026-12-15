@@ -27,11 +27,13 @@ const aliases: Readonly<Record<string, readonly string[]>> = readings;
 
 // Labels are shared by many entries. Preserve the tail after each word
 // boundary (Mint Chocolate, メガネ・サングラス) and the original separators.
-const labelCache = new Map<string, readonly string[]>();
-function categoryForms(label: string): readonly string[] {
+type CategoryForms = { literal: string[]; inferred: string[] };
+const labelCache = new Map<string, CategoryForms>();
+function categoryForms(label: string): CategoryForms {
   const cached = labelCache.get(label);
   if (cached) return cached;
-  const forms = new Set<string>();
+  const literal: string[] = [];
+  const inferred = new Set<string>();
   const parts = label.split(/([\s・]+)/u);
   let suffix = "";
   let readingSuffix = "";
@@ -39,15 +41,17 @@ function categoryForms(label: string): readonly string[] {
     const word = parts[i];
     const first = word.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
     const variants = first ? (aliases[first] ?? []).map(a => a + word.slice(first.length)) : [];
-    for (const variant of [word, ...variants]) {
-      forms.add(variant + suffix);
-      forms.add(variant + readingSuffix);
+    literal.push(word + suffix);
+    if (suffix !== readingSuffix) inferred.add(word + readingSuffix);
+    for (const variant of variants) {
+      inferred.add(variant + suffix);
+      inferred.add(variant + readingSuffix);
     }
     const separator = parts[i - 1] ?? "";
     suffix = separator + word + suffix;
     readingSuffix = separator + (variants[0] ?? word) + readingSuffix;
   }
-  const result = [...forms];
+  const result = { literal, inferred: [...inferred] };
   if (labelCache.size >= 2048) labelCache.clear();
   labelCache.set(label, result);
   return result;
@@ -57,20 +61,28 @@ function categoryForms(label: string): readonly string[] {
 // every spelling combination during catalog preparation. Only the last
 // level may be a prefix, just as for a literal path.
 export function matchesCategoryPath(path: string, query: readonly string[]): boolean {
+  // The initial slash marks the root, not a parent/child relationship.
+  if (!path.includes("/", 1)) return false;
   const labels = path.slice(1).split("/");
   return labels.some((_, start) => start + query.length <= labels.length &&
     query.every((part, i) => {
       const label = labels[start + i];
       const matches = (value: string) => i === query.length - 1
         ? value.startsWith(part) : value === part;
-      return categoryForms(label).some(matches);
+      const forms = categoryForms(label);
+      return forms.literal.some(matches) || forms.inferred.some(matches);
     }));
 }
 
 function addNameAliases(target: Set<string>, name: string): void {
-  for (const word of japaneseTerms(name)) {
+  const ending = name.match(/akyo\d*$/)?.[0];
+  for (const word of japaneseTerms(name, true)) {
     for (const alias of aliases[word] ?? []) {
       target.add(alias);
+      // Keep the real ending on embedded readings too (チーズ牛丼Akyo → ぎゅうどんAkyo).
+      if (ending && /^\p{Script=Han}/u.test(word) && name.endsWith(word + ending)) {
+        target.add(alias + ending);
+      }
       const alternative = name.replace(word, alias);
       target.add(alternative);
       target.add(alternative.replace(/(akyo)\d+$/, "$1"));
@@ -113,6 +125,7 @@ export function buildCatalogSearchIndex(
 
   // Leading slash makes every hierarchy boundary equivalent, including the root.
   const categories = new Set<string>();
+  const categoryAliases = new Set<string>();
   const labels = new Set<string>();
   for (const path of paths) {
     const normalized = catalogSearchKey(path);
@@ -120,13 +133,15 @@ export function buildCatalogSearchIndex(
     for (const label of normalized.split("/")) labels.add(label);
   }
   for (const label of labels) {
-    for (const form of categoryForms(label)) categories.add("/" + form);
+    const forms = categoryForms(label);
+    for (const form of forms.literal) categories.add("/" + form);
+    for (const form of forms.inferred) categoryAliases.add(form);
     // Only the complete label confirms a name suffix (カレーうしAkyo).
     if (names.some(name => name.endsWith(label + "akyo")) && Object.hasOwn(aliases, label)) {
       for (const alias of aliases[label]) alternatives.add(alias + "akyo");
     }
   }
-  return { partial, categories: [...categories], aliases: [...alternatives] };
+  return { partial, categories: [...categories], categoryAliases: [...categoryAliases], aliases: [...alternatives] };
 }
 
 function prepareCatalogItem(item: AkyoData): AkyoData {
@@ -219,6 +234,7 @@ function areEquivalentCatalogItems(left: AkyoData, right: AkyoData): boolean {
     equalStringArrays(left.parsedAuthor, right.parsedAuthor) &&
     equalStringArrays(left._searchIndex?.partial, right._searchIndex?.partial) &&
     equalStringArrays(left._searchIndex?.categories, right._searchIndex?.categories) &&
+    equalStringArrays(left._searchIndex?.categoryAliases, right._searchIndex?.categoryAliases) &&
     equalStringArrays(left._searchIndex?.aliases, right._searchIndex?.aliases)
   );
 }

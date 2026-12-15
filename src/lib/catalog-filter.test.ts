@@ -1,8 +1,29 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import { filterCatalog } from './catalog-filter';
 import { prepareCatalogItems } from './catalog-preparation';
+import readings from './catalog-readings.json';
 import type { AkyoData } from '@/types/akyo';
+
+// Node runs this test file in its own process. Keep both the prepared and
+// on-demand paths on the same fixed vocabulary, even after a catalog sync.
+const fixture = {
+  動物: ['どうぶつ'], 装備: ['そうび'], ぼうし: ['帽子', '帽'], うし: ['牛'],
+  きゅうり: ['胡瓜'], 食べ物: ['たべもの'], 野菜: ['やさい'], 飲食: ['いんしょく'],
+  色: ['いろ'], 無彩色系: ['むさいしょくけい'], 着ぐるみ: ['きぐるみ'],
+  そらまめ: ['空豆'], 空豆: ['そらまめ'], いちご: ['苺'], 焼き芋: ['やきいも'],
+  雨: ['あめ'], ぞう: ['象'], 像: ['ぞう'], 猫: ['ねこ'], きつね: ['狐'],
+  やぎ: ['山羊'], くらげ: ['水母'], にんじん: ['人参'], しっぽ: ['尻尾'],
+  牛丼: ['ぎゅうどん'], 祭り: ['まつり'], 姫様: ['ひめさま'], 惑星: ['わくせい'],
+  汎用: ['はんよう'], 足長狐: ['あしながきつね'], うみうし: ['海牛'],
+};
+const original = { ...readings };
+function replaceReadings(values: Record<string, string[]>) {
+  for (const key of Object.keys(readings)) Reflect.deleteProperty(readings, key);
+  Object.assign(readings, values);
+}
+before(() => replaceReadings(fixture));
+after(() => replaceReadings(original));
 
 const item = (id: string, category: string, author: string, entryType: 'avatar' | 'world' = 'avatar'): AkyoData => ({
   id, nickname: 'テストAkyo', avatarName: 'Test', category, author, entryType,
@@ -133,6 +154,35 @@ test('a single inferred kanji does not stand for a whole compound', () => {
   }));
   for (const input of [rows, prepareCatalogItems(rows)]) {
     assert.deepEqual(ids(filterCatalog(input, { searchQuery: '空' })), ['0002']);
+    assert.deepEqual(ids(filterCatalog(input, { searchQuery: '空豆' })), ['0001', '0002']);
+  }
+});
+
+test('single kanji only match literal category starts or explicit short aliases', () => {
+  const rows = [
+    item('0001', '動物/ヤギ,くらげ,野菜/にんじん,器官/しっぽ,そらまめ', '作者'),
+    item('0002', '自然/山岳,水辺,人形,装備・尻尾,空港', '作者'),
+    item('0003', '装備/ぼうし,動物/うし', '作者'),
+  ];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['山', '/山', '水', '人', '尻', '空']) assert.deepEqual(search(q), ['0002'], q);
+    for (const q of ['山羊', '動物/山羊', '水母', '人参', '空豆']) assert.deepEqual(search(q), ['0001'], q);
+    for (const q of ['牛', '帽', '帽子']) assert.deepEqual(search(q), ['0003'], q);
+  }
+});
+
+test('name readings can start at an embedded kanji word, never inside a kana word', () => {
+  const names = ['チーズ牛丼Akyo', 'お祭り', 'お姫様', 'Akyoの惑星', 'スーパー汎用', 'キツネツキ式足長狐', 'ぼうし'];
+  const rows = names.map((nickname, i) => ({ ...item(String(i + 1), '', '作者'), nickname }));
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    ['ぎゅうどん', 'まつり', 'ひめさま', 'わくせい', 'はんよう', 'あしながきつね'].forEach((q, i) =>
+      assert.deepEqual(search(q), [String(i + 1)], q));
+    assert.deepEqual(search('うどん'), []);
+    assert.deepEqual(search('ぎゅうどんAkyo'), ['1']);
+    assert.deepEqual(search('まつりAkyo'), []);
+    assert.deepEqual(search('牛'), ['1']);
   }
 });
 

@@ -12,6 +12,10 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     'キツネツキ式足長狐', 'くまさん着ぐるみ', '着ぐるみお頭', '九尾きつね',
     '和メイドきつね', 'セクシー素体', 'オレンジ色系', '外宇宙', 'どんどん亭',
     'タコ乳類', '四足歩行', '秋のかくれ家', 'そらまめ', 'えだまめ', 'ねこ',
+    '手', '爆散', '色胞光学迷彩', '換毛期きつね', 'きつね換毛期', '喰葉園', '喵子立大功',
+    'デカケツ巨乳', '栬くん式ボクセル', '第二回右近弐式フォトコン展示会場',
+    '第三回右近弐式フォトコンテスト展示会場', '第四回右近弐式集会',
+    'チーズ牛丼', 'お祭り', 'お姫様', 'Akyoの惑星', 'スーパー汎用', 'うな重', 'ぼうし', '狐ノ庭',
   ].map(nickname => ({ nickname: nickname + 'Akyo' }));
   const readings = generateReadings(fixtures, tokenizer);
   assert.deepEqual(readings.足長狐, ['あしながきつね']);
@@ -32,6 +36,18 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
   assert.deepEqual(readings.えだまめ, ['枝豆']);
   assert.equal(readings.そら, undefined);
   assert.equal(readings.えだ, undefined);
+  assert.deepEqual(readings.ぼうし, ['帽子', '帽']);
+  assert.equal(readings.重, undefined);
+  for (const [key, expected] of Object.entries({
+    牛丼: 'ぎゅうどん', 祭り: 'まつり', 姫様: 'ひめさま', 惑星: 'わくせい', 汎用: 'はんよう',
+    庭: 'にわ', 手: 'て', 爆散: 'ばくさん', 色胞光学迷彩: 'しきほうこうがくめいさい',
+    換毛期きつね: 'かんもうききつね', きつね換毛期: 'きつねかんもうき',
+    喰葉園: 'くらばえん', 喵子立大功: 'miaozilidagong', でかけつ巨乳: 'でかけつきょにゅう',
+    栬くん式ぼくせる: 'もみじくんしきぼくせる',
+    第二回右近弐式ふぉとこん展示会場: 'だいにかいうこんにしきふぉとこんてんじかいじょう',
+    第三回右近弐式ふぉとこんてすと展示会場: 'だいさんかいうこんにしきふぉとこんてすとてんじかいじょう',
+    第四回右近弐式集会: 'だいよんかいうこんにしきしゅうかい',
+  })) assert.ok(readings[key]?.includes(expected), key);
 });
 
 test('readings use catalog vocabulary, not authors, comments or ambiguous reverse guesses', () => {

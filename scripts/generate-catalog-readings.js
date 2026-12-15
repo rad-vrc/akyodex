@@ -10,7 +10,7 @@ const preferred = new Map(Object.entries({
   うし: ['牛'], うま: ['馬'], いぬ: ['犬'], うさぎ: ['兎'], くま: ['熊'],
   しか: ['鹿'], ぞう: ['象'], とら: ['虎'], ひつじ: ['羊'], かめ: ['亀'],
   さる: ['猿'], やぎ: ['山羊'], きりん: ['麒麟'], たこ: ['蛸'], いか: ['烏賊'],
-  ぼうし: ['帽子'], いちご: ['苺', '莓'], なす: ['茄子'], きゅうり: ['胡瓜'],
+  ぼうし: ['帽子', '帽'], いちご: ['苺', '莓'], なす: ['茄子'], きゅうり: ['胡瓜'],
   ねぎ: ['葱'], すいか: ['西瓜'], みかん: ['蜜柑'], ぶどう: ['葡萄'],
   やきいも: ['焼き芋', '焼芋', '焼きいも'], かがみもち: ['鏡餅', '鏡もち'],
   たこやき: ['たこ焼き'], もち: ['餅'], こたつ: ['炬燵'], さくら: ['桜'],
@@ -25,7 +25,10 @@ const preferred = new Map(Object.entries({
   おれんじ色系: ['おれんじいろけい'], 外宇宙: ['がいうちゅう'],
   四足歩行: ['しそくほこう', 'よつあしほこう'], どんどん亭: ['どんどんてい'],
   たこ乳類: ['たこにゅうるい'], 軟体: ['なんたい'], 淫魔: ['いんま'],
-  木: ['き'], 歯: ['は'], 死: ['し'],
+  木: ['き'], 歯: ['は'], 死: ['し'], 手: ['て'],
+  爆散: ['ばくさん'], 喰葉園: ['くらばえん', 'くらばがーでん'],
+  喵子立大功: ['miaozilidagong', 'miao zi li da gong'],
+  入りこっぷ: ['いりこっぷ'],
   多耳症: ['たじしょう', 'たみみしょう'], 木の実: ['きのみ', 'このみ'],
   亜魚露とる: ['あぎょろとる'], 京獣戯画: ['きょうじゅうぎが'],
   電彩の縁側: ['でんさいのえんがわ'], 聖雪おらとりうむ: ['せいせつおらとりうむ'],
@@ -42,6 +45,8 @@ const phrases = new Map(Object.entries({
   素体: 'そたい', かくれ家: 'かくれが', 胴長: 'どうなが',
   冬虫: 'とうちゅう', 喫茶雨音: 'きっさあまね', 家系らーめん: 'いえけいらーめん',
   式骨: 'しきほね', 多耳症: 'たじしょう',
+  色胞: 'しきほう', 換毛期: 'かんもうき', 巨乳: 'きょにゅう',
+  栬くん式: 'もみじくんしき', 右近弐式: 'うこんにしき',
 }));
 const phraseBoundary = new RegExp('(' + [...phrases.keys()].join('|') + ')', 'u');
 
@@ -77,8 +82,8 @@ function uniqueNouns(tokenizer, terms) {
 function generateReadings(data, tokenizer) {
   const terms = new Map();
   for (const { nickname, avatarName, category } of data) {
-    for (const value of [nickname, avatarName, category]) {
-      for (const term of japaneseTerms((value || '').normalize('NFKC'))) {
+    for (const [value, isName] of [[nickname, true], [avatarName, true], [category, false]]) {
+      for (const term of japaneseTerms((value || '').normalize('NFKC'), isName)) {
         terms.set(catalogSearchKey(term), term);
       }
     }
