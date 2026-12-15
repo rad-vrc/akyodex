@@ -44,6 +44,24 @@ function form(overrides: Partial<AkyoFormData> = {}): AkyoFormData {
   } as AkyoFormData;
 }
 
+test('first alias extends a legacy CSV once and omitted aliases survive subsequent updates', async () => {
+  const f = fixture();
+  const first = form({ searchAliases: '別名,Another Name' });
+  assert.equal((await processAkyoCRUD('add', first, f.dependencies)).status, 200);
+  const saved = f.commits[0];
+  const index = saved.header.indexOf('SearchAliases');
+  assert.equal(index, header.length);
+  assert.ok(saved.dataRecords.every(row => row.length === saved.header.length));
+  const dependencies = {
+    ...f.dependencies,
+    loadSnapshot: async () => ({ ...saved, head: 'head-2', registeredCategories: new Set<string>() }),
+  };
+  for (const [input, expected] of [[form(), first.searchAliases], [form({ searchAliases: '' }), '']] as const) {
+    assert.equal((await processAkyoCRUD('update', input, dependencies)).status, 200);
+    assert.equal(f.commits.at(-1)?.dataRecords.find(row => row[0] === first.id)?.[index], expected);
+  }
+});
+
 for (const operation of ['add', 'update'] as const) {
   test(`${operation} validates and writes the implied color exactly once`, async () => {
     const colors = new Set(['色', '色/白色系']);

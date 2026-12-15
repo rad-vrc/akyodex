@@ -37,6 +37,51 @@ function fixture(registeredCategories = new Set<string>()) {
   return { records, data, updates, commits, dependencies, loads: () => loads };
 }
 
+test('aliases round-trip through pending updates; old tabs preserve them and stale alias edits conflict', async () => {
+  const f = fixture();
+  const original = f.updates[0].original;
+  const changes = { ...original, searchAliases: 'くらば、クラバ， Kuraba Garden,kuraba garden' };
+  const response = await processAkyoBatchUpdate([{ original, changes }], f.dependencies);
+  assert.equal(response.status, 200);
+  const [row] = (await response.json()).data;
+  assert.equal(row.searchAliases, 'くらば,Kuraba Garden');
+  assert.equal(row.nickname, original.nickname);
+  const saved = f.commits[0];
+  const deps = {
+    ...f.dependencies,
+    loadSnapshot: async () => ({ ...saved, head: 'head-2', registeredCategories: new Set<string>() }),
+  };
+  const legacy = JSON.parse(JSON.stringify(f.updates[0]));
+  delete legacy.original.searchAliases;
+  delete legacy.changes.searchAliases;
+  const oldEdit = await processAkyoBatchUpdate([legacy], deps);
+  assert.equal(oldEdit.status, 200);
+  assert.equal((await oldEdit.json()).data[0].searchAliases, row.searchAliases);
+  const stale = await processAkyoBatchUpdate([{ original, changes: { ...changes, searchAliases: '別名' } }], deps);
+  assert.equal(stale.status, 409);
+  assert.match((await stale.json()).error, /検索用別名/);
+  const current = getAkyoEditFields(row);
+  const clear = await processAkyoBatchUpdate([{ original: current, changes: { ...current, searchAliases: '' } }], deps);
+  assert.equal(clear.status, 200);
+  assert.equal((await clear.json()).data[0].searchAliases, undefined);
+});
+
+test('separator-only aliases do not expand a legacy CSV', async () => {
+  const f = fixture();
+  f.updates[0].changes.searchAliases = ' ，,、 ';
+  assert.equal((await processAkyoBatchUpdate(f.updates, f.dependencies)).status, 200);
+  assert.deepEqual(f.commits[0].header, header);
+});
+
+test('rejects invalid aliases before writing any part of the batch', async () => {
+  const f = fixture();
+  for (const raw of ['x'.repeat(257), 'a\nb', '=1+2']) {
+    f.updates[1].changes.searchAliases = raw;
+    assert.equal((await processAkyoBatchUpdate(f.updates, f.dependencies)).status, 400);
+  }
+  assert.equal(f.commits.length, 0);
+});
+
 for (const count of [1, 2]) {
   test(`${count} updates produce exactly one SHA-guarded commit and preserve unrelated rows`, async () => {
     const f = fixture();

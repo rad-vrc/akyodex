@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { AkyoData } from "@/types/akyo";
+import { readSyncedCatalog } from "./akyo-data-json";
+import { createHash } from "node:crypto";
 import {
   CATALOG_CACHE_CONTROL,
   CATALOG_SCHEMA_VERSION,
@@ -59,6 +61,21 @@ test("createCatalogPayload preserves canonical UI fields and removes duplicate a
   assert.equal("notes" in payload.data[0], false);
   assert.equal("creator" in payload.data[0], false);
   assert.equal("avatarUrl" in payload.data[0], false);
+});
+
+test("manual CSV alias whitespace cannot change the revision between static snapshots and KV", async () => {
+  const item = { ...createAkyo(), category: "チョコミント類,Booth" };
+  const data = [
+    { ...item, searchAliases: " くらば " },
+    { ...item, id: "0002", displaySerial: "0002", searchAliases: "  " },
+  ];
+  const text = JSON.stringify({ data });
+  const hash = createHash("sha256").update(text).digest("hex");
+  const synced = await readSyncedCatalog("ja", hash, { get: async () => new Response(text) });
+  const snapshot = await serializeCatalogPayload("ja", data);
+  assert.equal(snapshot.text, (await serializeCatalogPayload("ja", synced)).text);
+  assert.equal(JSON.parse(snapshot.text).data[0].searchAliases, "くらば");
+  assert.equal(JSON.parse(snapshot.text).data[1].searchAliases, undefined);
 });
 
 test("createCatalogPayload carries urlUpdatedAt through and omits it when blank", async () => {

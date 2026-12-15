@@ -20,6 +20,7 @@ export interface AkyoData {
   avatarName: string; // アバター名
   sourceUrl?: string; // エントリの元URL（avatar/world共通、未指定時は avatarUrl を使用）
   boothUrl?: string; // BOOTH販売ページURL（任意）
+  searchAliases?: string; // カンマ区切りの検索用別名（表示名とは別）
   /**
    * 元URLが最後に変わった（新規登録された、または後から BoothURL が付いた）時刻。ISO 8601。
    * CSV には無く、scripts/csv-to-json.ts が前回の JSON と URL を比べて刻む。

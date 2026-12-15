@@ -12,7 +12,7 @@ import {
   type AkyoCsvSnapshot,
 } from './akyo-csv-snapshot';
 import { ensureCategoryAncestors, normalizeEntryCategories } from './category-operations';
-import { parseCsvToAkyoData } from './csv-utils';
+import { parseCsvToAkyoData, withSearchAliasesColumn } from './csv-utils';
 import { GitHubConflictError } from './github-utils';
 
 import type { AkyoEntryType } from '@/types/akyo';
@@ -26,6 +26,7 @@ export interface AkyoBatchDependencies {
 const FIELD_LABELS: Record<AkyoEditFieldName, string> = {
   id: 'ID', entryType: '種別', displaySerial: '表示番号', nickname: NICKNAME_LABEL.avatar, avatarName: 'アバター名',
   author: '作者', sourceUrl: 'VRChat URL', boothUrl: 'BOOTH URL', category: 'カテゴリ', comment: 'あきょうちしき',
+  searchAliases: '検索用別名',
 };
 
 function isFields(value: unknown): value is AkyoEditFields {
@@ -50,18 +51,28 @@ export async function processAkyoBatchUpdate(
   const drafts: PendingAkyoUpdate[] = [];
   const ids = new Set<string>();
   for (const item of input) {
-    if (!item || !isFields(item.original) || !isFields(item.changes) || item.original.id !== item.changes.id) {
+    // A tab opened before aliases existed sends neither field. Treat this
+    // as no change, so merging keeps any aliases added by another editor.
+    const draft = item?.original && item.changes &&
+      !Object.hasOwn(item.original, 'searchAliases') && !Object.hasOwn(item.changes, 'searchAliases')
+      ? { original: { ...item.original, searchAliases: '' }, changes: { ...item.changes, searchAliases: '' } }
+      : item;
+    if (!draft || !isFields(draft.original) || !isFields(draft.changes) || draft.original.id !== draft.changes.id) {
       return jsonError('更新データの形式が不正です', 400);
     }
-    const parsed = parseEditFields(item.changes);
-    if (!parsed.success) return jsonError(`#${item.changes.id}: ${parsed.error}`, parsed.status);
+    const parsed = parseEditFields(draft.changes);
+    if (!parsed.success) return jsonError(`#${draft.changes.id}: ${parsed.error}`, parsed.status);
     if (ids.has(parsed.data.id)) return jsonError(`ID ${parsed.data.id} が重複しています`, 400);
     ids.add(parsed.data.id);
-    drafts.push(item);
+    drafts.push({
+      original: draft.original,
+      changes: { ...draft.changes, searchAliases: parsed.data.searchAliases ?? '' },
+    });
   }
 
   try {
-    const snapshot = await loadSnapshot();
+    const loaded = await loadSnapshot();
+    const snapshot = drafts.some(d => d.changes.searchAliases) ? withSearchAliasesColumn(loaded) : loaded;
     const { head, header, dataRecords } = snapshot;
     const currentData = parseCsvToAkyoData(stringify([header, ...dataRecords]));
     const unregisteredOriginalCategories = new Set(findUnregisteredCategories(

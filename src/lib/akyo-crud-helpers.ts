@@ -25,6 +25,7 @@ import { ensureBoothCategories } from './booth-url';
 import { normalizeEntryCategories } from './category-operations';
 import {
     createAkyoRecord,
+    withSearchAliasesColumn,
     filterOutRecordById,
     findRecordById,
     formatAkyoCommitMessage,
@@ -113,6 +114,8 @@ export function prepareAkyoUpdate(
     );
     const recordData: RecordData = {
         ...form,
+        // Older single-record clients omit the field; only an explicit blank clears it.
+        searchAliases: form.searchAliases ?? existingRecord[header.indexOf('SearchAliases')],
         entryType,
         category: ensureBoothCategories(category, form.boothUrl),
         avatarUrl: form.sourceUrl || form.avatarUrl,
@@ -215,7 +218,8 @@ export async function processAkyoCRUD(
 
     try {
         // Step 1: Load the CSV and the category registry from one commit
-        const snapshot = await loadSnapshot();
+        const loaded = await loadSnapshot();
+        const snapshot = 'nickname' in formData && formData.searchAliases ? withSearchAliasesColumn(loaded) : loaded;
         const { head, header, dataRecords } = snapshot;
 
         // Step 2: Validate and prepare data based on operation
@@ -253,6 +257,7 @@ export async function processAkyoCRUD(
             nickname,
             avatarName,
             entryType: normalizedEntryType || undefined,
+            searchAliases: 'nickname' in formData ? formData.searchAliases : undefined,
             displaySerial,
             sourceUrl,
             // 新フィールドを優先

@@ -134,7 +134,7 @@ test('keeps okinkin Akyo author spelling canonical in tracked data', () => {
   }
 });
 
-test('preserves existing English BoothURL when Japanese CSV lacks BoothURL column', () => {
+function syncOptionalColumns(jaAliases, enAliases) {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'akyo-sync-en-'));
   const tempScriptsDir = path.join(tempRoot, 'scripts');
   const tempDataDir = path.join(tempRoot, 'data');
@@ -157,8 +157,10 @@ test('preserves existing English BoothURL when Japanese CSV lacks BoothURL colum
   fs.writeFileSync(
     path.join(tempDataDir, 'akyo-data-ja.csv'),
     [
-      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial',
-      '9999,テストAkyo,test_avatar,動物,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999',
+      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial' +
+        (jaAliases === undefined ? '' : '," SearchAliases "'),
+      '9999,テストAkyo,test_avatar,動物,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999' +
+        (jaAliases === undefined ? '' : ',"' + jaAliases + '"'),
       '',
     ].join('\r\n'),
     'utf8',
@@ -166,8 +168,10 @@ test('preserves existing English BoothURL when Japanese CSV lacks BoothURL colum
   fs.writeFileSync(
     path.join(tempDataDir, 'akyo-data-en.csv'),
     [
-      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial,BoothURL',
-      '9999,Test Akyo,test_avatar,Animal,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999,https://tester.booth.pm/items/9999',
+      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial,BoothURL' +
+        (enAliases === undefined ? '' : '," SearchAliases "'),
+      '9999,Test Akyo,test_avatar,Animal,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999,https://tester.booth.pm/items/9999' +
+        (enAliases === undefined ? '' : ',"' + enAliases + '"'),
       '',
     ].join('\r\n'),
     'utf8',
@@ -196,5 +200,16 @@ test('preserves existing English BoothURL when Japanese CSV lacks BoothURL colum
     },
   );
 
-  assert.equal(rows[0].BoothURL, 'https://tester.booth.pm/items/9999');
+  return rows[0];
+}
+
+test('preserves existing English BoothURL when Japanese CSV lacks BoothURL column', () => {
+  const row = syncOptionalColumns(' 別名,Test name ');
+  assert.equal(row.BoothURL, 'https://tester.booth.pm/items/9999');
+  assert.equal(row.SearchAliases, '別名,Test name');
+});
+
+test('missing JA aliases preserve English values, explicit blanks clear them', () => {
+  assert.equal(syncOptionalColumns(undefined, 'Alias').SearchAliases, 'Alias');
+  assert.equal(syncOptionalColumns(' ', 'Alias').SearchAliases, '');
 });

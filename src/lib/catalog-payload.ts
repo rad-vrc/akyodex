@@ -18,6 +18,7 @@ export interface CatalogRecordV1 {
   sourceUrl?: string;
   avatarUrl?: string;
   boothUrl?: string;
+  searchAliases?: string;
   /** 元URLが最後に変わった時刻（ISO 8601）。最新N件の順序に使う。無い行もある */
   urlUpdatedAt?: string;
 }
@@ -61,6 +62,7 @@ function toCatalogRecord(item: AkyoData): CatalogRecordV1 | undefined {
   if (entryType !== "avatar" && !nickname) return undefined;
 
   const sourceUrl = optionalString(getAkyoSourceUrl(item));
+  const searchAliases = optionalString(item.searchAliases);
   const displaySerial = optionalString(item.displaySerial);
   const legacyAvatarUrl = optionalString(item.avatarUrl);
   const avatarUrl =
@@ -76,6 +78,7 @@ function toCatalogRecord(item: AkyoData): CatalogRecordV1 | undefined {
       : {}),
     nickname,
     avatarName,
+    ...(searchAliases ? { searchAliases } : {}),
     category: item.category || item.attribute || "",
     comment: item.comment || item.notes || "",
     author: item.author || item.creator || "",

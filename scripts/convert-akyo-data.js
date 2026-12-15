@@ -159,6 +159,7 @@ function convertCsvToJson(csvPath, jsonPath) {
       displaySerial,
       nickname,
       avatarName,
+      searchAliases: getColumnValue(headerIndexMap, cols, ["searchaliases"]) || undefined,
       category,
       comment,
       author,

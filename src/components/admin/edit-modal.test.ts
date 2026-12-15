@@ -51,6 +51,12 @@ function render(akyo: AkyoData | null, isOpen = true) {
   );
 }
 
+test("アバターとワールドの検索用別名を表示名とは別の欄に復元する", () => {
+  for (const item of [avatar, world]) {
+    assert.match(render({ ...item, searchAliases: "くらば,Kuraba" }), /id="edit-search-aliases"[^>]*value="くらば,Kuraba"/);
+  }
+});
+
 test("閉じているときは何も描画しない", () => {
   assert.equal(render(avatar, false), "");
   assert.equal(render(null, true), "");

@@ -399,6 +399,9 @@ function main() {
     outRow[headerMap["ID"]] = id;
     outRow[headerMap["Nickname"]] = translateNickname(nickname);
     outRow[headerMap["AvatarName"]] = avatarName; // Keep as-is
+    if (headerMap["SearchAliases"] != null) {
+      outRow[headerMap["SearchAliases"]] = row[headerMap["SearchAliases"]] || "";
+    }
     outRow[headerMap["Category"]] = categoryTranslator.translate(category);
     outRow[headerMap["Comment"]] = translateComment(
       comment,
@@ -456,6 +459,7 @@ function main() {
         explicitDisplaySerial || (entryType === "avatar" ? id : undefined),
       nickname: row[headerMap["Nickname"]],
       avatarName: row[headerMap["AvatarName"]],
+      searchAliases: row[headerMap["SearchAliases"]]?.trim() || undefined,
       category: row[headerMap["Category"]],
       comment: row[headerMap["Comment"]],
       author: row[headerMap["Author"]],

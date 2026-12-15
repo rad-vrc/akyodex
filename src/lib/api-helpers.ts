@@ -9,6 +9,7 @@ import {
   timingSafeEqual as nodeTimingSafeEqual,
 } from "node:crypto";
 import { cookies } from "next/headers";
+import { parseSearchAliases } from "./search-aliases";
 import { connection } from "next/server";
 import type { AkyoEntryType } from "@/types/akyo";
 import {
@@ -332,6 +333,7 @@ export interface AkyoFormData {
   displaySerial?: string;
   sourceUrl: string;
   boothUrl?: string;
+  searchAliases?: string;
 
   // 新フィールド
   category: string;
@@ -410,6 +412,12 @@ export function parseAkyoFormData(formData: FormData): AkyoFormParseResult {
   const displaySerial = readField("displaySerial") || undefined;
   const avatarName = readField("avatarName");
   const nickname = readField("nickname");
+  const rawAliases = formData.get("searchAliases");
+  if (rawAliases !== null && typeof rawAliases !== "string") {
+    return { success: false, status: 400, error: "検索用別名は文字列で指定してください。" };
+  }
+  const aliases = parseSearchAliases(rawAliases ?? "");
+  if ("error" in aliases) return { success: false, status: 400, error: aliases.error };
   // 保存前に VRChat URL を標準形へ揃える（末尾スラッシュ・/info 等のタブ・クエリを除去）。
   // BOOTH のみ・空・不正な入力は変更されず、後段の検証で従来どおり扱われる。
   const sourceUrl = normalizeVrchatSourceUrl(readField("sourceUrl") || readField("avatarUrl"));
@@ -493,6 +501,7 @@ export function parseAkyoFormData(formData: FormData): AkyoFormParseResult {
       displaySerial,
       avatarName,
       nickname,
+      ...(rawAliases !== null ? { searchAliases: aliases.value } : {}),
       sourceUrl,
       boothUrl,
       // avatarUrl は sourceUrl の互換エイリアス。旧クライアントが別の URL を併送しても、

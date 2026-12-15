@@ -45,6 +45,7 @@ interface PreviousState {
 interface TestableModule {
   parseCsvToAkyoData: (csvText: string) => Array<{
     id: string;
+    searchAliases?: string;
     entryType?: "avatar" | "world";
     sourceUrl?: string;
     avatarUrl: string;
@@ -114,6 +115,18 @@ test("parseCsvToAkyoData normalizes EntryType before validating it", async () =>
     const parsed = mod.parseCsvToAkyoData(csv);
     assert.equal(parsed[0]?.entryType, "world");
     assert.equal(parsed[1]?.entryType, "avatar");
+  });
+});
+
+test("SearchAliases は任意の列として読み込み、空欄は JSON に出さない", async () => {
+  await withTestableModule(({ parseCsvToAkyoData }) => {
+    const records = parseCsvToAkyoData(buildCsv([
+      [...HEADER, "SearchAliases"],
+      ["0001", "星空", "", "ワールド", "", "test", "", "", "world", "0001", "", "別名,Night Sky"],
+      ["0002", "別の名前", "", "ワールド", "", "test", "", "", "world", "0002", "", ""],
+    ]));
+    assert.equal(records[0].searchAliases, "別名,Night Sky");
+    assert.equal(records[1].searchAliases, undefined);
   });
 });
 

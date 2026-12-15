@@ -17,8 +17,19 @@ const SOURCE_URL_COLUMN = 'SourceURL';
 const ENTRY_TYPE_COLUMN = 'EntryType';
 const DISPLAY_SERIAL_COLUMN = 'DisplaySerial';
 const BOOTH_URL_COLUMN = 'BoothURL';
+const SEARCH_ALIASES_COLUMN = 'SearchAliases';
 const AKYO_EXTENDED_COLUMNS = [SOURCE_URL_COLUMN, ENTRY_TYPE_COLUMN, DISPLAY_SERIAL_COLUMN, BOOTH_URL_COLUMN];
 const WORLD_ENTRY_TYPE = 'world';
+
+// Avoid rewriting every CSV row on an unrelated edit before the first alias is saved.
+export function withSearchAliasesColumn<T extends { header: string[]; dataRecords: string[][] }>(snapshot: T) {
+  if (snapshot.header.includes(SEARCH_ALIASES_COLUMN)) return snapshot;
+  return {
+    ...snapshot,
+    header: [...snapshot.header, SEARCH_ALIASES_COLUMN],
+    dataRecords: snapshot.dataRecords.map(row => [...row, '']),
+  };
+}
 
 interface CsvRowLengthMismatch {
   rowNumber: number;
@@ -54,7 +65,7 @@ function normalizeAkyoCsvShape(header: string[], dataRecords: string[][]): {
   header: string[];
   dataRecords: string[][];
 } {
-  const normalizedHeader = [...header];
+  const normalizedHeader = header.map(name => name.trim() === SEARCH_ALIASES_COLUMN ? SEARCH_ALIASES_COLUMN : name);
 
   for (const column of AKYO_EXTENDED_COLUMNS) {
     if (!normalizedHeader.includes(column)) {
@@ -249,6 +260,7 @@ export function parseCsvToAkyoData(csvText: string): AkyoData[] {
       appearance: '', // Removed field
       nickname: rawRow['Nickname'] ?? '',
       avatarName: rawRow['AvatarName'] ?? '',
+      searchAliases: rawRow[SEARCH_ALIASES_COLUMN]?.trim() || undefined,
 
       // Standardized fields
       category,
@@ -351,11 +363,15 @@ export function createAkyoRecord(data: {
   sourceUrl?: string;
   avatarUrl?: string;
   boothUrl?: string;
+  searchAliases?: string;
   /** backward compat */
   attributes?: string;
   creator?: string;
   notes?: string;
-}, header: string[] = [...BASE_AKYO_CSV_COLUMNS, ...AKYO_EXTENDED_COLUMNS]): string[] {
+}, header: string[] = [
+  ...BASE_AKYO_CSV_COLUMNS, ...AKYO_EXTENDED_COLUMNS,
+  ...(data.searchAliases ? [SEARCH_ALIASES_COLUMN] : []),
+]): string[] {
   const category = data.category ?? data.attributes ?? '';
   const author = data.author ?? data.creator ?? '';
   const comment = data.comment ?? data.notes ?? '';
@@ -388,6 +404,8 @@ export function createAkyoRecord(data: {
         return sanitizeCsvCell(normalizedDisplaySerial);
       case BOOTH_URL_COLUMN:
         return sanitizeCsvCell(data.boothUrl || '');
+      case SEARCH_ALIASES_COLUMN:
+        return sanitizeCsvCell(data.searchAliases || '');
       default:
         return '';
     }
