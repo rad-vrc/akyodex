@@ -83,19 +83,23 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
 
   // Filter by search query (using pre-computed _searchIndex for performance)
   if (query) {
-    const categoryPrefix = "/" + query;
-    const levels = query.includes("/") ? query.split("/") : null;
+    const categoryQuery = query.replace(/^\//, "");
+    const categoryPrefix = "/" + categoryQuery;
+    const levels = categoryQuery.includes("/") ? categoryQuery.split("/") : null;
     const nameQuery = query.replace(/あきょう(?=\d*$)/, "akyo");
+    // Do not turn the first character of an inferred compound (空豆) into
+    // a standalone kanji match (空). Literal substrings are still searchable.
+    const singleKanji = /^\p{Script=Han}$/u.test(query);
     filtered = filtered.filter((akyo) => {
       const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
       // Only literal names/IDs/authors use substring matching. Don't match
       // 牛 inside 海牛 or うし inside ぼうし via a generated spelling.
       return index.partial.some(value => value.includes(query)) ||
-        index.categories.some(path => path.includes(categoryPrefix)) ||
+        (categoryQuery !== "" && index.categories.some(path => path.includes(categoryPrefix))) ||
         (levels && index.categories.some(path => matchesCategoryPath(path, levels))) ||
-        index.aliases.includes(query) ||
+        index.aliases.some(alias => singleKanji ? alias === query : alias.startsWith(query)) ||
         (nameQuery !== query && (index.partial.some(value => value.includes(nameQuery)) ||
-          index.aliases.includes(nameQuery)));
+          index.aliases.some(alias => alias.startsWith(nameQuery))));
     });
   }
 

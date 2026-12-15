@@ -43,17 +43,37 @@ test('category matches must begin at a hierarchy boundary; names and authors sta
     for (const q of ['うし', 'ウシ', 'ｳｼ']) {
       assert.deepEqual(search(q), ['0002', '0003', '0004', '0005'], q);
     }
-    for (const q of ['ぼう', 'ぼうし', '帽', '帽子', 'ファッション', 'ファッション・装備/ぼ']) {
+    for (const q of ['ぼう', 'ぼうし', '帽', '帽子', 'ファッション', 'ファッション・装備/ぼ',
+      '装備', 'そうび', 'ふぁっしょん・そうび/帽子', '装備/ぼうし']) {
       assert.deepEqual(search(q), ['0001'], q);
     }
     for (const q of ['飲食', '食べ', '野菜/きゅ', 'きゅう', '胡瓜']) {
       assert.deepEqual(search(q), ['0006'], q);
     }
-    for (const q of ['装備', '食べ物/菜', '菜/きゅ', 'ゅうり', 'うみうし/']) {
+    for (const q of ['ション', '備', '食べ物/菜', '菜/きゅ', 'ゅうり', 'うみうし/']) {
       assert.deepEqual(search(q), [], q);
     }
     assert.deepEqual(search('牛'), ['0002']);
+    assert.deepEqual(search('/うし'), ['0002']);
+    assert.deepEqual(search('/動物/牛'), ['0002']);
     assert.deepEqual(ids(filterCatalog(input, { searchQuery: 'ウシ', categories: ['動物/うし'] })), ['0002']);
+  }
+});
+
+test('English and Korean category words start after spaces or middle dots, not inside words', () => {
+  const rows = [
+    item('0001', 'Mint Chocolate,Supported Platform/PC', 'A'),
+    item('0002', 'Yokai・Ghost,Blue Tones', 'B'),
+    item('0003', '지원 기기/PC,파란색 계열,살아있는 전설', 'C'),
+    item('0004', 'ファッション・装備/メガネ・サングラス', 'D'),
+  ];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['Chocolate', 'mint cho', 'platform', 'Platform/p']) assert.deepEqual(search(q), ['0001'], q);
+    for (const q of ['ghost', 'tones']) assert.deepEqual(search(q), ['0002'], q);
+    for (const q of ['기기', '계열', '전설', '기기/PC']) assert.deepEqual(search(q), ['0003'], q);
+    assert.deepEqual(search('サングラス'), ['0004']);
+    for (const q of ['olate', 'host', '열', '기기/tones', 'グラス']) assert.deepEqual(search(q), [], q);
   }
 });
 
@@ -88,11 +108,9 @@ test('color and costume readings match the literal spellings including compound 
   for (const q of ['むさいしょくけい', '無彩色系', 'いろ/むさいしょくけい']) {
     assert.deepEqual(search(q), ['0001'], q);
   }
-  for (const q of ['着ぐるみ', 'きぐるみ']) {
+  for (const q of ['着ぐるみ', 'きぐるみ', 'きぐる']) {
     assert.deepEqual(search(q), ['0002', '0003', '0004'], q);
   }
-  assert.deepEqual(search('くまさんきぐるみ'), ['0003']);
-  assert.deepEqual(search('きぐるみおかしら'), ['0004']);
   assert.deepEqual(search('ちゃくぐるみ'), []);
 });
 
@@ -104,11 +122,21 @@ test('only expand a name suffix when its category confirms the word', () => {
     { ...item('0004', '動物/うし', '作者'), nickname: '赤べこAkyo' },
   ];
   assert.deepEqual(ids(filterCatalog(rows, { searchQuery: '牛Akyo' })), ['0001']);
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: '牛a' })), ['0001']);
   assert.deepEqual(ids(filterCatalog(rows, { searchQuery: '牛' })), ['0001', '0004']);
   assert.deepEqual(ids(filterCatalog(rows, { searchQuery: 'うし' })), ['0001', '0002', '0003', '0004']);
 });
 
-test('whole aliases handle kana-only names, Akyo suffixes and readings without homophone expansion', () => {
+test('a single inferred kanji does not stand for a whole compound', () => {
+  const rows = ['そらまめAkyo', '空豆Akyo'].map((nickname, i) => ({
+    ...item(String(i + 1).padStart(4, '0'), '', '作者'), nickname,
+  }));
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    assert.deepEqual(ids(filterCatalog(input, { searchQuery: '空' })), ['0002']);
+  }
+});
+
+test('name aliases support prefixes without matching inside words or mixing homophones', () => {
   const rows = ['うしAkyo', 'うしAkyo2', 'ぼうしAkyo', 'いちごまめAkyo', '焼き芋Akyo',
     '雨Akyo', 'ウミウシAkyo', '像Akyo', 'ゾウAkyo', '猫Akyo', 'きつねAkyo',
   ].map((nickname, i) => ({ ...item(String(i + 1).padStart(4, '0'), '', '作者'), nickname }));

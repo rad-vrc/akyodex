@@ -25,11 +25,32 @@ interface SchedulerWithYield {
 
 const aliases: Readonly<Record<string, readonly string[]>> = readings;
 
-function categoryAliases(label: string): string[] {
-  const first = label.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
-  if (!first) return [];
-  const suffix = label.slice(first.length);
-  return (aliases[first] ?? []).map(alias => alias + suffix);
+// Labels are shared by many entries. Preserve the tail after each word
+// boundary (Mint Chocolate, メガネ・サングラス) and the original separators.
+const labelCache = new Map<string, readonly string[]>();
+function categoryForms(label: string): readonly string[] {
+  const cached = labelCache.get(label);
+  if (cached) return cached;
+  const forms = new Set<string>();
+  const parts = label.split(/([\s・]+)/u);
+  let suffix = "";
+  let readingSuffix = "";
+  for (let i = parts.length - 1; i >= 0; i -= 2) {
+    const word = parts[i];
+    const first = word.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
+    const variants = first ? (aliases[first] ?? []).map(a => a + word.slice(first.length)) : [];
+    for (const variant of [word, ...variants]) {
+      forms.add(variant + suffix);
+      forms.add(variant + readingSuffix);
+    }
+    const separator = parts[i - 1] ?? "";
+    suffix = separator + word + suffix;
+    readingSuffix = separator + (variants[0] ?? word) + readingSuffix;
+  }
+  const result = [...forms];
+  if (labelCache.size >= 2048) labelCache.clear();
+  labelCache.set(label, result);
+  return result;
 }
 
 // For a slash query, compare adjacent levels of one path without expanding
@@ -42,7 +63,7 @@ export function matchesCategoryPath(path: string, query: readonly string[]): boo
       const label = labels[start + i];
       const matches = (value: string) => i === query.length - 1
         ? value.startsWith(part) : value === part;
-      return matches(label) || categoryAliases(label).some(matches);
+      return categoryForms(label).some(matches);
     }));
 }
 
@@ -99,13 +120,10 @@ export function buildCatalogSearchIndex(
     for (const label of normalized.split("/")) labels.add(label);
   }
   for (const label of labels) {
-    for (const alias of categoryAliases(label)) {
-      categories.add("/" + alias);
-      // A matching category confirms the boundary in カレーうしAkyo, but
-      // neither ウミウシ nor りょうし alone is evidence for 牛Akyo.
-      if (names.some(name => name.endsWith(label + "akyo"))) {
-        alternatives.add(alias + "akyo");
-      }
+    for (const form of categoryForms(label)) categories.add("/" + form);
+    // Only the complete label confirms a name suffix (カレーうしAkyo).
+    if (names.some(name => name.endsWith(label + "akyo")) && Object.hasOwn(aliases, label)) {
+      for (const alias of aliases[label]) alternatives.add(alias + "akyo");
     }
   }
   return { partial, categories: [...categories], aliases: [...alternatives] };

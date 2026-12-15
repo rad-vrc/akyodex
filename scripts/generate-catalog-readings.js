@@ -22,7 +22,36 @@ const preferred = new Map(Object.entries({
   白色系: ['しろいろけい', 'はくしょくけい'], 黒色系: ['くろいろけい', 'こくしょくけい'],
   緑色系: ['みどりいろけい', 'りょくしょくけい'], 虹色系: ['にじいろけい'],
   白鳥: ['はくちょう'], 無彩色系: ['むさいしょくけい'],
+  おれんじ色系: ['おれんじいろけい'], 外宇宙: ['がいうちゅう'],
+  四足歩行: ['しそくほこう', 'よつあしほこう'], どんどん亭: ['どんどんてい'],
+  たこ乳類: ['たこにゅうるい'], 軟体: ['なんたい'], 淫魔: ['いんま'],
+  木: ['き'], 歯: ['は'], 死: ['し'],
+  多耳症: ['たじしょう', 'たみみしょう'], 木の実: ['きのみ', 'このみ'],
+  亜魚露とる: ['あぎょろとる'], 京獣戯画: ['きょうじゅうぎが'],
+  電彩の縁側: ['でんさいのえんがわ'], 聖雪おらとりうむ: ['せいせつおらとりうむ'],
+  百代通: ['はくたいどおり', 'はくたい'], 頭文字: ['かしらもじ', 'いにしゃる'],
+  精霊うまきょ: ['しょうりょううまきょ', 'せいれいうまきょ'],
+  ぜにがめ: ['銭亀'],
 }));
+
+// Apply these inside longer names too. Split before tokenizing so adjacent
+// words cannot change the verified reading (足長狐, not 足長 + 狐).
+const phrases = new Map(Object.entries({
+  牛丼: 'ぎゅうどん', 着ぐるみ: 'きぐるみ', お頭: 'おかしら',
+  足長狐: 'あしながきつね', 九尾: 'きゅうび', 和めいど: 'わめいど',
+  素体: 'そたい', かくれ家: 'かくれが', 胴長: 'どうなが',
+  冬虫: 'とうちゅう', 喫茶雨音: 'きっさあまね', 家系らーめん: 'いえけいらーめん',
+  式骨: 'しきほね', 多耳症: 'たじしょう',
+}));
+const phraseBoundary = new RegExp('(' + [...phrases.keys()].join('|') + ')', 'u');
+
+function readCompound(term, tokenizer) {
+  const key = catalogSearchKey(term);
+  const parts = phraseBoundary.test(key) ? key.split(phraseBoundary) : [term];
+  return catalogSearchKey(parts.filter(Boolean).map(part =>
+    phrases.get(part) ?? tokenizer.tokenize(part)
+      .map(t => t.reading || t.surface_form).join('')).join(''));
+}
 
 const han = /\p{Script=Han}/u;
 
@@ -61,10 +90,7 @@ function generateReadings(data, tokenizer) {
     if (preferred.has(key)) {
       if (preferred.get(key).length) output[key] = preferred.get(key);
     } else if (han.test(key)) {
-      const corrected = term.replaceAll('牛丼', 'ぎゅうどん')
-        .replaceAll('着ぐるみ', 'きぐるみ').replaceAll('お頭', 'おかしら');
-      const reading = catalogSearchKey(tokenizer.tokenize(corrected)
-        .map(t => t.reading || t.surface_form).join(''));
+      const reading = readCompound(term, tokenizer);
       if (/^[\u3041-\u3096ー]{2,}$/.test(reading)) output[key] = [reading];
     } else if (nouns.get(key)) {
       output[key] = [nouns.get(key)];
