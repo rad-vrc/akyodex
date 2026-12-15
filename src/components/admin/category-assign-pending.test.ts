@@ -80,6 +80,28 @@ async function mount() {
   return { win, render, cardFor, pendingCounts, cleanup };
 }
 
+test('一括付与の検索は名前と作者の表記を正規化しカテゴリは検索しない', async () => {
+  const screen = await mount();
+  try {
+    await screen.render([
+      { ...akyo('0001'), nickname: 'カレーAkyo', author: 'ＴＥＳＴＡ' },
+      akyo('0002', 'カレー'),
+    ]);
+    const input = screen.win.document.querySelector<HTMLInputElement>('#category-assign-search')!;
+    for (const value of ['かれー', 'testa', '０００１']) {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(screen.win.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+        input.dispatchEvent(new screen.win.Event('input', { bubbles: true }));
+      });
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 250)); });
+      assert.ok(screen.cardFor('0001'), value);
+      assert.equal(screen.cardFor('0002'), undefined, value);
+    }
+  } finally {
+    await screen.cleanup();
+  }
+});
+
 test('スナップショットから消えた行の保留を、黙って捨てない', async () => {
   const screen = await mount();
   try {

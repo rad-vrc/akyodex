@@ -6,6 +6,9 @@ import { SearchBar } from '@/components/search-bar';
 import { MAX_BATCH_UPDATES, applyAkyoEditFields, type AkyoEditFields, type PendingAkyoUpdate } from '@/lib/akyo-edit-fields';
 import { applyCategories, categoriesOf, changesUnderMode, hasAllCategories, stageCategoryUpdate, type CategoryAssignMode } from '@/lib/category-assignment';
 import { ACHROMATIC } from '@/lib/category-operations';
+import { catalogTextMatcher } from '@/lib/catalog-filter';
+import { buildCatalogSearchIndex } from '@/lib/catalog-preparation';
+import { catalogSearchKey } from '@/lib/catalog-search-key';
 import type { AkyoData } from '@/types/akyo';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -88,16 +91,20 @@ export function CategoryAssignPanel({
     [akyoData, selected],
   );
 
+  // Pending edits here only change categories. Keep the original order and
+  // reuse the name indexes even while cards are toggled.
+  const needle = catalogSearchKey(query);
+  const searching = visible && !!needle;
+  const indexes = useMemo(() => searching
+    ? akyoData.map(row => row._searchIndex ?? buildCatalogSearchIndex(row)) : null,
+  [akyoData, searching]);
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return visibleData.filter((akyo) => {
+    const matchesText = catalogTextMatcher(needle);
+    return visibleData.filter((akyo, i) => {
       if (onlyMatching && !matchingBase.has(akyo.id) && !pending[akyo.id]) return false;
-      if (!needle) return true;
-      return [akyo.id, akyo.nickname, akyo.avatarName, akyo.author || akyo.creator || ''].some((value) =>
-        (value || '').toLowerCase().includes(needle),
-      );
+      return !indexes || matchesText(indexes[i]);
     });
-  }, [visibleData, query, onlyMatching, matchingBase, pending]);
+  }, [visibleData, needle, indexes, onlyMatching, matchingBase, pending]);
 
   useEffect(() => {
     setRenderLimit(RENDER_STEP);

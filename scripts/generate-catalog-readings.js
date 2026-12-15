@@ -28,7 +28,7 @@ const preferred = new Map(Object.entries({
   木: ['き'], 歯: ['は'], 死: ['し'], 手: ['て'],
   爆散: ['ばくさん'], 喰葉園: ['くらばえん', 'くらばがーでん'],
   喵子立大功: ['miaozilidagong', 'miao zi li da gong'],
-  入りこっぷ: ['いりこっぷ'],
+  魚頭族: ['ぎょとうぞく'], たこ皮: ['たこがわ'], 休憩処: ['きゅうけいどころ'],
   多耳症: ['たじしょう', 'たみみしょう'], 木の実: ['きのみ', 'このみ'],
   亜魚露とる: ['あぎょろとる'], 京獣戯画: ['きょうじゅうぎが'],
   電彩の縁側: ['でんさいのえんがわ'], 聖雪おらとりうむ: ['せいせつおらとりうむ'],
@@ -46,6 +46,7 @@ const phrases = new Map(Object.entries({
   冬虫: 'とうちゅう', 喫茶雨音: 'きっさあまね', 家系らーめん: 'いえけいらーめん',
   式骨: 'しきほね', 多耳症: 'たじしょう',
   色胞: 'しきほう', 換毛期: 'かんもうき', 巨乳: 'きょにゅう',
+  すく水: 'すくみず',
   栬くん式: 'もみじくんしき', 右近弐式: 'うこんにしき',
 }));
 const phraseBoundary = new RegExp('(' + [...phrases.keys()].join('|') + ')', 'u');
@@ -59,6 +60,32 @@ function readCompound(term, tokenizer) {
 }
 
 const han = /\p{Script=Han}/u;
+
+// Store embedded readings against their *source* name. A standalone noun
+// elsewhere in the catalog must not license a split inside a verb or suffix.
+function embeddedReadings(term, tokenizer) {
+  const key = catalogSearchKey(term);
+  if (!/[\u3041-\u3096ー]\p{Script=Han}/u.test(key)) return [];
+  const parts = new Set();
+  for (const token of tokenizer.tokenize(term)) {
+    const start = token.word_position - 1;
+    if (!start || token.pos !== '名詞' || !['一般', '固有名詞', 'サ変接続'].includes(token.pos_detail_1)) continue;
+    if (!/[\u3041-\u3096ー]/u.test(key[start - 1])) continue;
+    const suffix = term.slice(start);
+    if (!/^\p{Script=Han}/u.test(suffix) || suffix.startsWith('式')) continue;
+    if (suffix.length === 1 && key[start - 1] !== 'の') continue;
+    parts.add(suffix);
+  }
+  // IPADIC treats お姫様 as one word, unlike お祭り.
+  if (key.startsWith('お姫様')) parts.add(term.slice(1));
+  const readings = new Set();
+  for (const part of parts) {
+    for (const reading of preferred.get(catalogSearchKey(part)) ?? [readCompound(part, tokenizer)]) {
+      if (/^[\u3041-\u3096ー]+$/.test(reading)) readings.add(reading);
+    }
+  }
+  return [...readings];
+}
 
 function uniqueNouns(tokenizer, terms) {
   // kuromoji 0.1.2 exposes surface -> POS records, but no reading lookup.
@@ -81,10 +108,12 @@ function uniqueNouns(tokenizer, terms) {
 
 function generateReadings(data, tokenizer) {
   const terms = new Map();
+  const names = new Map();
   for (const { nickname, avatarName, category } of data) {
     for (const [value, isName] of [[nickname, true], [avatarName, true], [category, false]]) {
       for (const term of japaneseTerms((value || '').normalize('NFKC'), isName)) {
         terms.set(catalogSearchKey(term), term);
+        if (isName) names.set(catalogSearchKey(term), term);
       }
     }
   }
@@ -96,10 +125,14 @@ function generateReadings(data, tokenizer) {
       if (preferred.get(key).length) output[key] = preferred.get(key);
     } else if (han.test(key)) {
       const reading = readCompound(term, tokenizer);
-      if (/^[\u3041-\u3096ー]{2,}$/.test(reading)) output[key] = [reading];
+      if (/^[\u3041-\u3096ー]+$/.test(reading)) output[key] = [reading];
     } else if (nouns.get(key)) {
       output[key] = [nouns.get(key)];
     }
+  }
+  for (const [key, term] of names) {
+    const readings = embeddedReadings(term, tokenizer);
+    if (readings.length) output['@' + key] = readings;
   }
   // Keep the reverse spelling usable for new records before the next sync.
   // Never infer kanji from a reading here: e.g. 像 and 象 both read ぞう.

@@ -16,6 +16,10 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     'デカケツ巨乳', '栬くん式ボクセル', '第二回右近弐式フォトコン展示会場',
     '第三回右近弐式フォトコンテスト展示会場', '第四回右近弐式集会',
     'チーズ牛丼', 'お祭り', 'お姫様', 'Akyoの惑星', 'スーパー汎用', 'うな重', 'ぼうし', '狐ノ庭',
+    '魚頭族', 'タコ皮', '休憩処', 'スク水', 'スク水あきょう', '目', '火', '絵',
+    '吸い込まれる', 'お子様ランチ', 'プリン屋さん', 'ブロック型キツネツキ式狐', 'すし水勤務の',
+    'からす的な何か', 'ギミック用のモデル', '作りすぎて仕方なく', '海に近い部屋', 'かき氷きつね',
+    'ゼリー入りコップ', 'HH式ロボット', 'NEET式泡', '黒着ぐるみ',
   ].map(nickname => ({ nickname: nickname + 'Akyo' }));
   const readings = generateReadings(fixtures, tokenizer);
   assert.deepEqual(readings.足長狐, ['あしながきつね']);
@@ -39,8 +43,9 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
   assert.deepEqual(readings.ぼうし, ['帽子', '帽']);
   assert.equal(readings.重, undefined);
   for (const [key, expected] of Object.entries({
-    牛丼: 'ぎゅうどん', 祭り: 'まつり', 姫様: 'ひめさま', 惑星: 'わくせい', 汎用: 'はんよう',
-    庭: 'にわ', 手: 'て', 爆散: 'ばくさん', 色胞光学迷彩: 'しきほうこうがくめいさい',
+    '@ちーず牛丼': 'ぎゅうどん', '@お祭り': 'まつり', '@お姫様': 'ひめさま',
+    '@の惑星': 'わくせい', '@すーぱー汎用': 'はんよう', '@狐の庭': 'にわ',
+    目: 'め', 火: 'ひ', 絵: 'え', 手: 'て', 爆散: 'ばくさん', 色胞光学迷彩: 'しきほうこうがくめいさい',
     換毛期きつね: 'かんもうききつね', きつね換毛期: 'きつねかんもうき',
     喰葉園: 'くらばえん', 喵子立大功: 'miaozilidagong', でかけつ巨乳: 'でかけつきょにゅう',
     栬くん式ぼくせる: 'もみじくんしきぼくせる',
@@ -48,6 +53,19 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     第三回右近弐式ふぉとこんてすと展示会場: 'だいさんかいうこんにしきふぉとこんてすとてんじかいじょう',
     第四回右近弐式集会: 'だいよんかいうこんにしきしゅうかい',
   })) assert.ok(readings[key]?.includes(expected), key);
+  for (const [key, reading] of Object.entries({
+    魚頭族: 'ぎょとうぞく', たこ皮: 'たこがわ', 休憩処: 'きゅうけいどころ',
+    すく水: 'すくみず', すく水あきょう: 'すくみずあきょう', 着ぐるみ: 'きぐるみ',
+  })) assert.deepEqual(readings[key], [reading], key);
+  assert.equal(readings.式ろぼっと, undefined);
+  assert.equal(readings.式泡, undefined);
+  assert.deepEqual(readings.泡, ['あわ']);
+  assert.deepEqual(readings['@海に近い部屋'], ['へや']);
+  for (const key of ['吸い込まれる', 'お子様らんち', 'ぷりん屋さん', 'ぶろっく型きつねつき式狐',
+    'すし水勤務の', 'からす的な何か', 'ぎみっく用のもでる', '作りすぎて仕方なく',
+    'かき氷きつね', 'ぜりー入りこっぷ']) {
+    assert.equal(readings['@' + key], undefined, key);
+  }
 });
 
 test('readings use catalog vocabulary, not authors, comments or ambiguous reverse guesses', () => {

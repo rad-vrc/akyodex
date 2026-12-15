@@ -29,19 +29,30 @@ const aliases: Readonly<Record<string, readonly string[]>> = readings;
 // boundary (Mint Chocolate, メガネ・サングラス) and the original separators.
 type CategoryForms = { literal: string[]; inferred: string[] };
 const labelCache = new Map<string, CategoryForms>();
+export function clearCategoryFormCache(): void {
+  labelCache.clear();
+}
+
+// A generated compound like 山羊 isn't a match for 山. An explicit
+// single-word alias may still precede a delimiter or version number.
+export function matchesInferredCategory(value: string, part: string): boolean {
+  return value.startsWith(part) && (value.length === part.length ||
+    !/^\p{Script=Han}$/u.test(part) || /[\s・()\d-]/u.test(value[part.length]));
+}
+
 function categoryForms(label: string): CategoryForms {
   const cached = labelCache.get(label);
   if (cached) return cached;
   const literal: string[] = [];
   const inferred = new Set<string>();
-  const parts = label.split(/([\s・]+)/u);
+  const parts = label.split(/([\s・()-]+)/u);
   let suffix = "";
   let readingSuffix = "";
   for (let i = parts.length - 1; i >= 0; i -= 2) {
     const word = parts[i];
     const first = word.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
     const variants = first ? (aliases[first] ?? []).map(a => a + word.slice(first.length)) : [];
-    literal.push(word + suffix);
+    if (word) literal.push(word + suffix);
     if (suffix !== readingSuffix) inferred.add(word + readingSuffix);
     for (const variant of variants) {
       inferred.add(variant + suffix);
@@ -67,16 +78,22 @@ export function matchesCategoryPath(path: string, query: readonly string[]): boo
   return labels.some((_, start) => start + query.length <= labels.length &&
     query.every((part, i) => {
       const label = labels[start + i];
-      const matches = (value: string) => i === query.length - 1
-        ? value.startsWith(part) : value === part;
       const forms = categoryForms(label);
-      return forms.literal.some(matches) || forms.inferred.some(matches);
+      if (i < query.length - 1) return forms.literal.includes(part) || forms.inferred.includes(part);
+      return forms.literal.some(value => value.startsWith(part)) ||
+        forms.inferred.some(value => matchesInferredCategory(value, part));
     }));
 }
 
 function addNameAliases(target: Set<string>, name: string): void {
   const ending = name.match(/akyo\d*$/)?.[0];
   for (const word of japaneseTerms(name, true)) {
+    // Only the offline tokenizer can decide which internal boundaries
+    // start a noun. Never use a suffix reading as the entire word.
+    for (const reading of aliases["@" + word] ?? []) {
+      target.add(reading);
+      if (ending && name.endsWith(word + ending)) target.add(reading + ending);
+    }
     for (const alias of aliases[word] ?? []) {
       target.add(alias);
       // Keep the real ending on embedded readings too (チーズ牛丼Akyo → ぎゅうどんAkyo).
@@ -137,8 +154,11 @@ export function buildCatalogSearchIndex(
     for (const form of forms.literal) categories.add("/" + form);
     for (const form of forms.inferred) categoryAliases.add(form);
     // Only the complete label confirms a name suffix (カレーうしAkyo).
-    if (names.some(name => name.endsWith(label + "akyo")) && Object.hasOwn(aliases, label)) {
-      for (const alias of aliases[label]) alternatives.add(alias + "akyo");
+    if (!Object.hasOwn(aliases, label)) continue;
+    for (const name of names) {
+      const ending = name.match(/akyo\d*$/)?.[0];
+      if (!ending || !name.endsWith(label + ending)) continue;
+      for (const alias of aliases[label]) alternatives.add(alias + ending);
     }
   }
   return { partial, categories: [...categories], categoryAliases: [...categoryAliases], aliases: [...alternatives] };
