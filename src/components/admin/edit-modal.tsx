@@ -538,7 +538,10 @@ export function EditModal({
 
               <div>
                 <label htmlFor="edit-search-aliases" className={LABEL_CLASS}>
-                  検索用別名（任意・カンマ区切り）
+                  検索用別名{' '}
+                  <span className="text-xs font-normal text-gray-500">
+                    ※特殊な読み方・通称がある場合のみ
+                  </span>
                 </label>
                 <input
                   id="edit-search-aliases"
@@ -546,9 +549,13 @@ export function EditModal({
                   value={formData.searchAliases}
                   maxLength={MAX_SEARCH_ALIASES_LENGTH}
                   onChange={(e) => handleInputChange('searchAliases', e.target.value)}
+                  aria-describedby="edit-search-aliases-hint"
                   className={`mt-2 ${INPUT_CLASS}`}
-                  placeholder="例: くらばえん, くらば, Kuraba"
+                  placeholder="例: あしながきつね, さきょん, sAKYOn"
                 />
+                <span id="edit-search-aliases-hint" className="sr-only">
+                  カンマ区切りで複数入力できます
+                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
