@@ -543,6 +543,8 @@ Worker rollback cannot cross a Durable Object class lifecycle change; Durable Ob
 
 ### Guarded Automatic Activation (fonts and category colors)
 
+検索用の読み辞書（`src/lib/catalog-readings.json`）はカタログ変換後に `npm run catalog:readings` で生成します。生成に失敗した場合は警告を出して前回の辞書に戻し、データ同期を続けます。新しい語の読みが反映されないときは原因を修正し、`Sync JSON Data from CSV` を再実行してください。辞書だけの差分では自動反映が始まらないため、すぐ反映する場合は手動 activate が必要です。
+
 管理画面での編集は KV/R2 に反映されますが、障害時に使う静的カタログ、フォント、カテゴリ色は Worker のビルドに含まれます。以下の経路で自動反映します。
 
 - **`activate-fonts`** — 同期で WOFF2 が変わった場合に、R2 と公開 API の確認後に要求します。
@@ -555,7 +557,7 @@ Worker rollback cannot cross a Durable Object class lifecycle change; Durable Ob
 
 - Production is healthy and reports a full Git commit ID and Worker version UUID; its commit is an ancestor of the candidate.
 - 対象ファイル（WOFF2、カテゴリ色、またはカタログ JSON）が実際に変わっていること。
-- Every changed path is an existing file in the allowlist: that WOFF2, `src/fonts/subset-manifest.json`, `src/lib/category-canonical.json`, `src/lib/category-colors.json`, `data/category-translations.json`, or `data/akyo-data-{ja,en,ko}.{csv,json}`. Added/deleted files and all other paths are rejected. 対訳表は実行時に GitHub から読むだけでバンドルに入らないため、色の対応表は書けるのが管理画面だけで内容が色コードに限られる（`category-operations.ts` が最上位カテゴリと登録済みの色しか通さない）ため、それぞれ許可しています。
+- Every changed path is an existing file in the allowlist: that WOFF2, `src/fonts/subset-manifest.json`, `src/lib/category-canonical.json`, `src/lib/catalog-readings.json`, `src/lib/category-colors.json`, `data/category-translations.json`, or `data/akyo-data-{ja,en,ko}.{csv,json}`. Added/deleted files and all other paths are rejected. 対訳表は実行時に GitHub から読むだけでバンドルに入らないため、色の対応表は書けるのが管理画面だけで内容が色コードに限られる（`category-operations.ts` が最上位カテゴリと登録済みの色しか通さない）ため、それぞれ許可しています。
 - Font inventory verification and the production Workers build succeed. The built font must exactly match the generated WOFF2. **フォント固有の 3 つの検証（収録状況・ビルド内 WOFF2 のバイト一致・本番の配信と CSS 参照）を回すかどうかは action 名ではなく、ゲートが検出した実差分で決まります。** `activate-colors` のゲートは WOFF2 が一緒に動いていても通すので、action 名で分岐すると未反映のフォント更新がある状態で色を変えたときに、従来必須だった検証なしでそのフォントまで公開されてしまいます（フォント起因の失敗を検出できないため巻き戻しも働きません）。
 - Production still has the same commit **and version** immediately before deployment.
 

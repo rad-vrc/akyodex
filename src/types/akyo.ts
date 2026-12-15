@@ -4,6 +4,13 @@
 
 export type AkyoEntryType = "avatar" | "world" | "booth";
 
+export interface CatalogSearchIndex {
+  partial: string[];
+  categories: string[];
+  categoryAliases: string[];
+  aliases: string[];
+}
+
 export interface AkyoData {
   id: string; // 4桁のID番号 (例: "0001")
   entryType?: AkyoEntryType; // エントリ種別（未指定時はカテゴリから補完）
@@ -39,7 +46,7 @@ export interface AkyoData {
   isFavorite?: boolean; // お気に入りフラグ（クライアント側）
   parsedCategory?: string[]; // 事前パース済みカテゴリ（クライアント最適化）
   parsedAuthor?: string[]; // 事前パース済み作者（クライアント最適化）
-  _searchIndex?: string[]; // 事前計算済み検索用正規化テキスト（フィルタ高速化）
+  _searchIndex?: CatalogSearchIndex;
 }
 
 /**

@@ -23,6 +23,7 @@ const RELEASABLE = new Set([
   COLORS,
   'src/fonts/subset-manifest.json',
   'src/lib/category-canonical.json',
+  'src/lib/catalog-readings.json',
   'data/category-translations.json',
   ...['ja', 'en', 'ko'].flatMap((locale) => [
     `data/akyo-data-${locale}.csv`, `data/akyo-data-${locale}.json`,

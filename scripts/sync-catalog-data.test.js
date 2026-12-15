@@ -11,6 +11,7 @@ const outputs = [
   'data/akyo-data-en.csv', 'data/akyo-data-ko.csv',
   'src/fonts/mplus2-variable.subset.woff2', 'src/fonts/subset-manifest.json',
   'src/lib/category-canonical.json',
+  'src/lib/catalog-readings.json',
 ];
 const git = (cwd, ...args) => execFileSync('git', args, {
   cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],

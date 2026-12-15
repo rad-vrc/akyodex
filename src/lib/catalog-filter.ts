@@ -1,11 +1,22 @@
-import type { AkyoData, AkyoFilterOptions } from "@/types/akyo";
+import type { AkyoData, AkyoFilterOptions, CatalogSearchIndex } from "@/types/akyo";
 import { getDisplaySerialNumber, resolveEntryType, selectLatestEntries } from "./akyo-entry";
-import { buildCatalogSearchIndex, normalizeCatalogSearchValue, parseCatalogMultiValueField } from "./catalog-preparation";
+import { buildCatalogSearchIndex, matchesCategoryPath, matchesInferredCategory, parseCatalogMultiValueField } from "./catalog-preparation";
+import { catalogSearchKey } from "./catalog-search-key";
+
+// Category assignment has a separate selection filter, but shares the
+// catalog's ID, name and author search. The caller folds the query once.
+export function catalogTextMatcher(query: string) {
+  const nameQuery = query.replace(/あきょう(?=\d*$)/, "akyo");
+  const singleKanji = /^\p{Script=Han}$/u.test(query);
+  return (index: CatalogSearchIndex) =>
+    index.partial.some(value => value.includes(query)) ||
+    index.aliases.some(alias => singleKanji ? alias === query : alias.startsWith(query)) ||
+    (nameQuery !== query && (index.partial.some(value => value.includes(nameQuery)) ||
+      index.aliases.some(alias => alias.startsWith(nameQuery))));
+}
 
 export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOptions, sortAsc = true): AkyoData[] {
-  const normalizedQueryVariants = normalizeCatalogSearchValue(
-    options.searchQuery,
-  );
+  const query = catalogSearchKey(options.searchQuery);
   const targetCategory = options.category || options.attribute;
   const targetAuthor = options.author || options.creator;
   const createSelectedList = (
@@ -83,14 +94,20 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
   }
 
   // Filter by search query (using pre-computed _searchIndex for performance)
-  if (normalizedQueryVariants.length > 0) {
+  if (query) {
+    const categoryQuery = query.replace(/^\//, "");
+    const categoryPrefix = "/" + categoryQuery;
+    const levels = categoryQuery.includes("/") ? categoryQuery.split("/") : null;
+    const matchesText = catalogTextMatcher(query);
+    const matchesCategoryAlias = (alias: string) => matchesInferredCategory(alias, categoryQuery);
     filtered = filtered.filter((akyo) => {
-      const normalizedTargets =
-        akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
-
-      return normalizedQueryVariants.some((query) =>
-        normalizedTargets.some((target) => target.includes(query)),
-      );
+      const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
+      // Only literal names/IDs/authors use substring matching. Don't match
+      // 牛 inside 海牛 or うし inside ぼうし via a generated spelling.
+      return matchesText(index) ||
+        (categoryQuery !== "" && (index.categories.some(path => path.includes(categoryPrefix)) ||
+          (!levels && index.categoryAliases.some(matchesCategoryAlias)))) ||
+        (levels && index.categories.some(path => matchesCategoryPath(path, levels)));
     });
   }
 

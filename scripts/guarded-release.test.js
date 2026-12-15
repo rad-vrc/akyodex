@@ -26,6 +26,7 @@ const SYNC_OUTPUTS = [
   'data/akyo-data-ja.csv',
   'data/akyo-data-ja.json',
   'src/lib/category-canonical.json',
+  'src/lib/catalog-readings.json',
   'data/category-translations.json',
 ];
 const SHA = 'a'.repeat(40);

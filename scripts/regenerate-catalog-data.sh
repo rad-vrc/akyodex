@@ -13,6 +13,10 @@ else
 fi
 
 npm run data:convert
+if ! npm run catalog:readings; then
+  echo '::warning::Search reading generation failed; keeping existing readings'
+  git restore -- src/lib/catalog-readings.json
+fi
 
 if ! npm run fonts:subset; then
   echo '::warning::Font subset regeneration failed; keeping existing subsets'
