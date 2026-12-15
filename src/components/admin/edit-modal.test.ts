@@ -53,7 +53,11 @@ function render(akyo: AkyoData | null, isOpen = true) {
 
 test("アバターとワールドの検索用別名を表示名とは別の欄に復元する", () => {
   for (const item of [avatar, world]) {
-    assert.match(render({ ...item, searchAliases: "くらば,Kuraba" }), /id="edit-search-aliases"[^>]*value="くらば,Kuraba"/);
+    const markup = render({ ...item, searchAliases: "あしながきつね,sAKYOn" });
+    assert.match(markup, /検索用別名[\s\S]*※特殊な読み方・通称がある場合のみ/);
+    const inputTag = markup.match(/<input[^>]*id="edit-search-aliases"[^>]*>/)?.[0] ?? "";
+    assert.match(inputTag, /value="あしながきつね,sAKYOn"/);
+    assert.match(inputTag, /placeholder="例: あしながきつね, さきょん, sAKYOn"/);
   }
 });
 

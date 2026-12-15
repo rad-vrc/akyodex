@@ -55,8 +55,40 @@ test("entry aliases are searchable only on the assigned world across languages",
       for (const searchQuery of ["プラネ", "night s", "山羊", "くらばAkyo", "クラバあきょう"]) {
         assert.deepEqual(filterCatalog(data, { searchQuery }).map(x => x.id), ["0001"]);
       }
-      for (const searchQuery of ["らねっと", "山"]) {
+      for (const searchQuery of ["らねっと", "山", "ぷらねっとAkyo"]) {
         assert.equal(filterCatalog(data, { searchQuery }).length, 0);
+      }
+    }
+  }
+});
+
+test("avatar search aliases match with or without the Akyo suffix across languages", async () => {
+  const avatar = {
+    ...createAkyo("0001"),
+    entryType: "avatar" as const,
+    nickname: "特殊読Akyo",
+    avatarName: "Special Akyo",
+    category: "動物",
+  };
+  for (const lang of ["ja", "en", "ko"] as const) {
+    const payload = await createCatalogPayload(lang, [
+      { ...avatar, searchAliases: "あしながきつね,sAKYOn,鶴" },
+      { ...avatar, id: "0002", nickname: "別Akyo" },
+    ]);
+    const { items } = await loadCompleteCatalogData({
+      lang, catalogUrl: "/api/catalog/" + lang, r2BaseUrl: "https://images.example.com",
+      fetchImpl: async () => jsonResponse(payload),
+    });
+    const prepared = await prepareCatalogItemsInChunks(items);
+    for (const data of [items, prepared]) {
+      for (const searchQuery of [
+        "あしなが", "あしながきつね", "あしながきつねAkyo", "あしながきつねあきょう",
+        "sAKYOn", "sAKYOnAkyo", "sAKYOn Akyo", "鶴", "鶴Akyo",
+      ]) {
+        assert.deepEqual(filterCatalog(data, { searchQuery }).map(x => x.id), ["0001"], `${lang}:${searchQuery}`);
+      }
+      for (const searchQuery of ["鶴丸", "あしながきつねAkyo2"]) {
+        assert.equal(filterCatalog(data, { searchQuery }).length, 0, `${lang}:${searchQuery}`);
       }
     }
   }

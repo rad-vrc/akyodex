@@ -875,7 +875,10 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
 
           <div className="md:col-span-2">
             <label htmlFor="add-search-aliases" className="block text-gray-700 text-sm font-medium mb-1">
-              検索用別名（任意・カンマ区切り）
+              検索用別名{' '}
+              <span className="text-xs font-normal text-gray-500">
+                ※特殊な読み方・通称がある場合のみ
+              </span>
             </label>
             <input
               id="add-search-aliases"
@@ -884,7 +887,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
               maxLength={MAX_SEARCH_ALIASES_LENGTH}
               onChange={(e) => handleInputChange('searchAliases', e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-              placeholder="例: くらばえん, くらば, Kuraba"
+              placeholder="例: あしながきつね, さきょん, sAKYOn"
             />
           </div>
 

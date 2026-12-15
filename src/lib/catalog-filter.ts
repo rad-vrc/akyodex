@@ -1,6 +1,6 @@
 import type { AkyoData, AkyoFilterOptions, CatalogSearchIndex } from "@/types/akyo";
 import { getDisplaySerialNumber, resolveEntryType, selectLatestEntries } from "./akyo-entry";
-import { buildCatalogSearchIndex, matchesCategoryPath, matchesInferredCategory, parseCatalogMultiValueField } from "./catalog-preparation";
+import { buildCatalogSearchIndex, matchesCategoryPath, parseCatalogMultiValueField } from "./catalog-preparation";
 import { catalogSearchKey } from "./catalog-search-key";
 
 // Category assignment has a separate selection filter, but shares the
@@ -96,18 +96,17 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
   // Filter by search query (using pre-computed _searchIndex for performance)
   if (query) {
     const categoryQuery = query.replace(/^\//, "");
-    const categoryPrefix = "/" + categoryQuery;
+    const categoryExact = "/" + categoryQuery;
     const levels = categoryQuery.includes("/") ? categoryQuery.split("/") : null;
     const matchesText = catalogTextMatcher(query);
-    const matchesCategoryAlias = (alias: string) => matchesInferredCategory(alias, categoryQuery);
     filtered = filtered.filter((akyo) => {
       const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
-      // Only literal names/IDs/authors use substring matching. Don't match
-      // 牛 inside 海牛 or うし inside ぼうし via a generated spelling.
+      // Only literal names/IDs/authors use substring matching. Categories
+      // require an exact level or path match so 牛 doesn't pull in 牛乳.
       return matchesText(index) ||
-        (categoryQuery !== "" && (index.categories.some(path => path.includes(categoryPrefix)) ||
-          (!levels && index.categoryAliases.some(matchesCategoryAlias)))) ||
-        (levels && index.categories.some(path => matchesCategoryPath(path, levels)));
+        (categoryQuery !== "" && (levels
+          ? index.categories.some(path => matchesCategoryPath(path, levels))
+          : index.categories.includes(categoryExact) || index.categoryAliases.includes(categoryQuery)));
     });
   }
 

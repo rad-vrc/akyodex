@@ -77,9 +77,13 @@ async function mount(draft?: unknown) {
 }
 
 test('検索用別名を下書きから復元する', async () => {
-  const screen = await mount({ searchAliases: 'くらば,Kuraba' });
+  const screen = await mount({ searchAliases: 'あしながきつね,sAKYOn' });
   try {
-    assert.equal(screen.win.document.querySelector<HTMLInputElement>('#add-search-aliases')?.value, 'くらば,Kuraba');
+    const label = screen.win.document.querySelector('label[for="add-search-aliases"]');
+    const input = screen.win.document.querySelector<HTMLInputElement>('#add-search-aliases');
+    assert.match(label?.textContent ?? '', /検索用別名\s*※特殊な読み方・通称がある場合のみ/);
+    assert.equal(input?.value, 'あしながきつね,sAKYOn');
+    assert.equal(input?.placeholder, '例: あしながきつね, さきょん, sAKYOn');
   } finally {
     await screen.cleanup();
   }
