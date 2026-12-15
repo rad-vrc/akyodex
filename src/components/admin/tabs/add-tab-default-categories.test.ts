@@ -76,6 +76,15 @@ async function mount(draft?: unknown) {
   return { win, chips, cleanup };
 }
 
+test('検索用別名を下書きから復元する', async () => {
+  const screen = await mount({ searchAliases: 'くらば,Kuraba' });
+  try {
+    assert.equal(screen.win.document.querySelector<HTMLInputElement>('#add-search-aliases')?.value, 'くらば,Kuraba');
+  } finally {
+    await screen.cleanup();
+  }
+});
+
 test('新規登録の画面は、カテゴリ欄に対応機種と対応機種/PC が入った状態で開く', async () => {
   const screen = await mount();
   try {

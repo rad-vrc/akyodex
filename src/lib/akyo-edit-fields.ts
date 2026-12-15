@@ -12,7 +12,7 @@ export const NICKNAME_LABEL: Record<AkyoEntryType, string> = {
 
 export const EDIT_FIELD_NAMES = [
   'id', 'entryType', 'displaySerial', 'nickname', 'avatarName', 'author',
-  'sourceUrl', 'boothUrl', 'category', 'comment',
+  'sourceUrl', 'boothUrl', 'category', 'comment', 'searchAliases',
 ] as const;
 
 export type AkyoEditFieldName = typeof EDIT_FIELD_NAMES[number];
@@ -32,6 +32,7 @@ export function getAkyoEditFields(akyo: AkyoData): AkyoEditFields {
     author: (akyo.author || akyo.creator || '').trim(),
     sourceUrl: normalizeVrchatSourceUrl(getAkyoSourceUrl(akyo)),
     boothUrl: (akyo.boothUrl || '').trim(),
+    searchAliases: (akyo.searchAliases || '').trim(),
     category: (akyo.category || akyo.attribute || '').trim(),
     comment: (akyo.comment || akyo.notes || '').trim(),
   };

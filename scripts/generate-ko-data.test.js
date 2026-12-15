@@ -10,7 +10,7 @@ function toCsv(records) {
     .join('\n')}\n`;
 }
 
-test('generate-ko-data accepts legacy JA CSVs without optional world columns', () => {
+function generate(jaCsv) {
   const fs = require('node:fs');
   const originalExistsSync = fs.existsSync;
   const originalReadFileSync = fs.readFileSync;
@@ -19,11 +19,6 @@ test('generate-ko-data accepts legacy JA CSVs without optional world columns', (
   const originalConsoleWarn = console.warn;
   const originalProcessExit = process.exit;
   const writes = new Map();
-
-  const jaCsv = toCsv([
-    ['ID', 'Nickname', 'AvatarName', 'Category', 'Comment', 'Author', 'AvatarURL'],
-    ['0001', 'オリジンAkyo', 'Akyo origin', 'チョコミント類', 'すべてのはじまり', 'ugai', 'https://vrchat.com/home/avatar/avtr_example'],
-  ]);
 
   fs.existsSync = (filePath) => !String(filePath).endsWith('akyo-data-ko.csv');
   fs.readFileSync = (filePath, encoding) => {
@@ -56,6 +51,22 @@ test('generate-ko-data accepts legacy JA CSVs without optional world columns', (
     delete require.cache[SCRIPT_PATH];
   }
 
+  return writes;
+}
+
+const header = ['ID', 'Nickname', 'AvatarName', 'Category', 'Comment', 'Author', 'AvatarURL'];
+const record = ['0001', 'オリジンAkyo', 'Akyo origin', 'チョコミント類', 'すべてのはじまり', 'ugai', 'https://vrchat.com/home/avatar/avtr_example'];
+
+test('generate-ko-data accepts legacy JA CSVs without optional world columns', () => {
+  const writes = generate(toCsv([header, record]));
   assert.ok(writes.has('akyo-data-ko.csv'));
   assert.ok(writes.has('akyo-data-ko.json'));
+});
+
+test('preserves search aliases verbatim in Korean CSV and JSON', () => {
+  const aliases = '別名,Test name';
+  const writes = generate(toCsv([[...header, 'SearchAliases'], [...record, aliases]]));
+  const rows = require('csv-parse/sync').parse(writes.get('akyo-data-ko.csv'), { columns: true });
+  assert.equal(rows[0].SearchAliases, aliases);
+  assert.equal(JSON.parse(writes.get('akyo-data-ko.json'))[0].searchAliases, aliases);
 });

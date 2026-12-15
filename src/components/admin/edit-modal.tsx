@@ -22,6 +22,7 @@ import {
   shouldResetWorldMetadata,
 } from '@/lib/akyo-entry';
 import { EDIT_FIELD_NAMES, NICKNAME_LABEL, type AkyoEditFields } from '@/lib/akyo-edit-fields';
+import { MAX_SEARCH_ALIASES_LENGTH, parseSearchAliases } from '@/lib/search-aliases';
 import { addCategoryOption } from '@/lib/category-create-levels';
 import { buildAvatarImageUrl } from '@/lib/vrchat-utils';
 import type { AkyoData, AkyoEntryType } from '@/types/akyo';
@@ -50,6 +51,7 @@ interface EditFormData {
   displaySerial: string;
   nickname: string;
   avatarName: string;
+  searchAliases: string;
   // UI上は複数選択UIを維持するため配列で扱う
   categories: string[];
   author: string;
@@ -98,6 +100,7 @@ function buildInitialFormData(akyo: AkyoData | null): EditFormData {
       displaySerial: '',
       nickname: '',
       avatarName: '',
+      searchAliases: '',
       categories: [],
       author: '',
       sourceUrl: '',
@@ -120,6 +123,7 @@ function buildInitialFormData(akyo: AkyoData | null): EditFormData {
     displaySerial: akyo.displaySerial || (resolvedEntryType === 'world' ? '' : akyo.id),
     nickname: akyo.nickname || '',
     avatarName: akyo.avatarName || '',
+    searchAliases: akyo.searchAliases || '',
     categories: normalizeCategoriesForSubmit(
       categoryStr ? categoryStr.split(/[、,]/).map((a) => a.trim()) : [],
       resolvedEntryType
@@ -351,6 +355,11 @@ export function EditModal({
     if (!akyo) return;
 
     // Validate required fields
+    const aliases = parseSearchAliases(formData.searchAliases);
+    if ('error' in aliases) {
+      alert(aliases.error);
+      return;
+    }
     if (isAvatarEntry && !formData.avatarName.trim()) {
       alert('アバター名は必須です');
       return;
@@ -403,6 +412,7 @@ export function EditModal({
       const preserveHiddenName = formData.entryType === akyo.entryType &&
         formData.sourceUrl.trim() === getAkyoSourceUrl(akyo).trim();
       submitData.append('avatarName', isAvatarEntry || preserveHiddenName ? formData.avatarName : '');
+      submitData.append('searchAliases', aliases.value);
       submitData.append('sourceUrl', formData.sourceUrl);
       submitData.append('avatarUrl', formData.avatarUrl || formData.sourceUrl);
       if (formData.boothUrl.trim()) {
@@ -524,6 +534,21 @@ export function EditModal({
                   placeholder="例: チョコミントAkyo"
                 />
                 <FieldStatus id="edit-nickname-status" status={nicknameStatus} />
+              </div>
+
+              <div>
+                <label htmlFor="edit-search-aliases" className={LABEL_CLASS}>
+                  検索用別名（任意・カンマ区切り）
+                </label>
+                <input
+                  id="edit-search-aliases"
+                  type="text"
+                  value={formData.searchAliases}
+                  maxLength={MAX_SEARCH_ALIASES_LENGTH}
+                  onChange={(e) => handleInputChange('searchAliases', e.target.value)}
+                  className={`mt-2 ${INPUT_CLASS}`}
+                  placeholder="例: くらばえん, くらば, Kuraba"
+                />
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

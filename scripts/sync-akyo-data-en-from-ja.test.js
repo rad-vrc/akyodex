@@ -157,8 +157,8 @@ test('preserves existing English BoothURL when Japanese CSV lacks BoothURL colum
   fs.writeFileSync(
     path.join(tempDataDir, 'akyo-data-ja.csv'),
     [
-      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial',
-      '9999,テストAkyo,test_avatar,動物,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999',
+      'ID,Nickname,AvatarName,Category,Comment,Author,AvatarURL,SourceURL,EntryType,DisplaySerial,SearchAliases',
+      '9999,テストAkyo,test_avatar,動物,,tester,https://vrchat.com/home/avatar/avtr_test,https://vrchat.com/home/avatar/avtr_test,avatar,9999,"別名,Test name"',
       '',
     ].join('\r\n'),
     'utf8',
@@ -197,4 +197,5 @@ test('preserves existing English BoothURL when Japanese CSV lacks BoothURL colum
   );
 
   assert.equal(rows[0].BoothURL, 'https://tester.booth.pm/items/9999');
+  assert.equal(rows[0].SearchAliases, '別名,Test name');
 });

@@ -12,6 +12,7 @@ import {
 } from '@/lib/akyo-entry';
 import { addCategoryOption } from '@/lib/category-create-levels';
 import { assertWorldRegistrationAssets } from '@/lib/world-registration';
+import { MAX_SEARCH_ALIASES_LENGTH, parseSearchAliases } from '@/lib/search-aliases';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AttributeModal } from '../attribute-modal';
 import { ADD_TAB_DRAFT_KEY } from '../draft-keys';
@@ -33,6 +34,7 @@ interface AddTabProps {
 
 interface AddTabDraft {
   nickname: string;
+  searchAliases: string;
   categories: string[];
   sourceUrl: string;
   boothUrl: string;
@@ -56,6 +58,7 @@ const NEW_ENTRY_DEFAULT_CATEGORIES = ['対応機種', '対応機種/PC'] as cons
 function createDefaultFormData() {
   return {
     nickname: '',
+    searchAliases: '',
     avatarName: '',
     categories: [...NEW_ENTRY_DEFAULT_CATEGORIES] as string[],
     author: '',
@@ -144,6 +147,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
       setFormData((prev) => ({
         ...prev,
         nickname: typeof parsed.nickname === 'string' ? parsed.nickname : prev.nickname,
+        searchAliases: typeof parsed.searchAliases === 'string' ? parsed.searchAliases : prev.searchAliases,
         categories: normalizeStringList(parsed.categories),
         sourceUrl:
           typeof parsed.sourceUrl === 'string'
@@ -168,6 +172,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
 
     const draft: AddTabDraft = {
       nickname: formData.nickname,
+      searchAliases: formData.searchAliases,
       categories: normalizeStringList(formData.categories),
       sourceUrl: formData.sourceUrl,
       boothUrl: formData.boothUrl,
@@ -184,6 +189,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
     formData.categories,
     formData.comment,
     formData.nickname,
+    formData.searchAliases,
   ]);
 
   const fetchNextId = useCallback(async (): Promise<string | null> => {
@@ -281,6 +287,11 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
       }
     }
 
+    const aliases = parseSearchAliases(formData.searchAliases);
+    if ('error' in aliases) {
+      alert(aliases.error);
+      return;
+    }
     const resolvedCategories = boothOnly
       ? formData.categories
       : normalizeCategoriesForSubmit(formData.categories, entryType!);
@@ -525,6 +536,7 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
           submitData.append('entryType', entryType);
         }
         submitData.append('nickname', resolvedNickname);
+        submitData.append('searchAliases', aliases.value);
         submitData.append('avatarName', boothOnly ? '' : resolvedAvatarName);
         submitData.append('sourceUrl', url);
         submitData.append('avatarUrl', url);
@@ -859,6 +871,21 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
                 {nicknameStatus.message}
               </p>
             )}
+          </div>
+
+          <div>
+            <label htmlFor="add-search-aliases" className="block text-gray-700 text-sm font-medium mb-1">
+              検索用別名（任意・カンマ区切り）
+            </label>
+            <input
+              id="add-search-aliases"
+              type="text"
+              value={formData.searchAliases}
+              maxLength={MAX_SEARCH_ALIASES_LENGTH}
+              onChange={(e) => handleInputChange('searchAliases', e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              placeholder="例: くらばえん, くらば, Kuraba"
+            />
           </div>
 
           {/* アバター名 */}

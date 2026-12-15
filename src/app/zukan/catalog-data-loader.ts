@@ -125,6 +125,7 @@ function normalizeCatalogItem(item: unknown): AkyoData | undefined {
     appearance: typeof raw.appearance === "string" ? raw.appearance : "",
     nickname,
     avatarName,
+    searchAliases: typeof raw.searchAliases === "string" ? raw.searchAliases.trim() || undefined : undefined,
     category,
     comment,
     author,

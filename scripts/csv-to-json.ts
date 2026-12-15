@@ -25,6 +25,7 @@ interface AkyoData {
   sourceUrl?: string;
   avatarUrl: string;
   boothUrl?: string;
+  searchAliases?: string;
   /**
    * 元URLが最後に変わった（または新規登録された）時刻。CSV には無く、前回の JSON と
    * 比べてここで刻む。図鑑の「最新N件」がこれを内部IDより優先して見る
@@ -137,6 +138,7 @@ function parseCsvToAkyoData(csvText: string): AkyoData[] {
       displaySerial: rawRow['DisplaySerial'] || undefined,
       nickname: rawRow['Nickname'] ?? '',
       avatarName: rawRow['AvatarName'] ?? '',
+      searchAliases: rawRow['SearchAliases'] || undefined,
       category,
       comment: normalizeLineEndings(rawRow['Comment'] ?? ''),
       author: rawRow['Author'] ?? '',

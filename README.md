@@ -545,6 +545,8 @@ Worker rollback cannot cross a Durable Object class lifecycle change; Durable Ob
 
 検索用の読み辞書（`src/lib/catalog-readings.json`）はカタログ変換後に `npm run catalog:readings` で生成します。生成に失敗した場合は警告を出して前回の辞書に戻し、データ同期を続けます。新しい語の読みが反映されないときは原因を修正し、`Sync JSON Data from CSV` を再実行してください。辞書だけの差分では自動反映が始まらないため、すぐ反映する場合は手動 activate が必要です。
 
+固有の読みや通称は管理画面の「検索用別名」に任意で追加できます。カンマ・読点区切りで合計256文字以内です。例：`くらばえん, くらば, Kuraba`。別名はその項目だけに前方一致し、表示名や共有の読み辞書は変えません。空欄に戻すと手入力分だけが消えます。初回保存時に CSV に `SearchAliases` 列を追加し、日英韓の公開カタログに同じ内容を配信します。非公開メモには使わないでください。
+
 管理画面での編集は KV/R2 に反映されますが、障害時に使う静的カタログ、フォント、カテゴリ色は Worker のビルドに含まれます。以下の経路で自動反映します。
 
 - **`activate-fonts`** — 同期で WOFF2 が変わった場合に、R2 と公開 API の確認後に要求します。

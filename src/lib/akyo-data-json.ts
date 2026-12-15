@@ -233,6 +233,7 @@ function normalizeAkyoItem(item: unknown): AkyoData {
     id,
     appearance: "", // Deprecated field
     nickname: String(raw.nickname || ""),
+    searchAliases: typeof raw.searchAliases === "string" ? raw.searchAliases.trim() || undefined : undefined,
     avatarName: String(raw.avatarName || ""),
 
     // Standardized fields

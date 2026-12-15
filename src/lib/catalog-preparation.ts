@@ -119,11 +119,8 @@ export function parseCatalogMultiValueField(value: string): string[] {
 }
 
 /**
- * 検索対象は ID・ニックネーム・アバター名・カテゴリ・作者。
- *
- * ワールド名は nickname に入る。avatarName は VRChat 上のアバター名で、
- * ワールドではほぼ空（本番データ 108 件中 106 件が空）。プレースホルダが
- * 「ワールド」で検索できると案内できるのは nickname を見ているため。
+ * ワールドの表示名は nickname、取得した正式名称は avatarName に入る。
+ * 検索用別名はこの行のみに適用し、共有の読み辞書には加えない。
  *
  * comment / notes は意図的に含めない。説明文は語数が多く、関係の薄い項目まで
  * 引っかかって検索結果が濁るため。検索ボックスのプレースホルダも、ここに
@@ -141,7 +138,7 @@ export function buildCatalogSearchIndex(
     catalogSearchKey(akyo.id), catalogSearchKey(formatDisplayId(akyo)),
     ...names, catalogSearchKey(akyo.author || akyo.creator),
   ];
-  const alternatives = new Set<string>();
+  const alternatives = new Set(parseCatalogMultiValueField(akyo.searchAliases || "").map(catalogSearchKey));
   for (const name of names) addNameAliases(alternatives, name);
 
   // Leading slash makes every hierarchy boundary equivalent, including the root.
@@ -249,6 +246,7 @@ function areEquivalentCatalogItems(left: AkyoData, right: AkyoData): boolean {
     left.avatarName === right.avatarName &&
     left.sourceUrl === right.sourceUrl &&
     left.boothUrl === right.boothUrl &&
+    left.searchAliases === right.searchAliases &&
     left.category === right.category &&
     left.comment === right.comment &&
     left.author === right.author &&
