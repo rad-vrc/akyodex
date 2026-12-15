@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
-import { filterCatalog } from './catalog-filter';
+import { catalogTextMatcher, filterCatalog } from './catalog-filter';
+import { japaneseTerms } from './catalog-search-key';
 import { clearCategoryFormCache, prepareCatalogItems } from './catalog-preparation';
 import readings from './catalog-readings.json';
 import type { AkyoData } from '@/types/akyo';
@@ -8,6 +9,7 @@ import type { AkyoData } from '@/types/akyo';
 // Node runs this test file in its own process. Keep both the prepared and
 // on-demand paths on the same fixed vocabulary, even after a catalog sync.
 const fixture = {
+  お正月: ['おしょうがつ'], お肉: ['おにく'], お寿司: ['おすし'], ねこ: ['猫'],
   動物: ['どうぶつ'], 装備: ['そうび'], ぼうし: ['帽子', '帽'], うし: ['牛'],
   きゅうり: ['胡瓜'], 食べ物: ['たべもの'], 野菜: ['やさい'], 飲食: ['いんしょく'],
   色: ['いろ'], 無彩色系: ['むさいしょくけい'], 着ぐるみ: ['きぐるみ'],
@@ -97,6 +99,35 @@ test('English and Korean category words start after spaces or middle dots, not i
     for (const q of ['기기', '계열', '전설', '기기/PC']) assert.deepEqual(search(q), ['0003'], q);
     assert.deepEqual(search('サングラス'), ['0004']);
     for (const q of ['olate', 'host', '열', '기기/tones', 'グラス']) assert.deepEqual(search(q), [], q);
+  }
+});
+
+test('optional Japanese honorifics retain word boundaries and single-kanji guards', () => {
+  const rows = [
+    item('1', '行事・文化/お正月', '作者'),
+    item('2', '食べ物/お肉,食べ物/お寿司', '作者'),
+    item('3', 'おおかみ,おばけ,ぼうし,ご飯', '作者'),
+  ];
+  for (const input of [rows, prepareCatalogItems(rows)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    for (const q of ['正月', 'しょうがつ', '文化/正月', '文化/ショウガツ', 'お正月', 'おしょうがつ']) {
+      assert.deepEqual(search(q), ['1'], q);
+    }
+    for (const q of ['寿司', 'すし', '肉', '食べ物/にく']) assert.deepEqual(search(q), ['2'], q);
+    for (const q of ['正', '文化/正', '寿', 'おかみ', 'ばけ', 'うし', '飯']) assert.deepEqual(search(q), [], q);
+  }
+});
+
+test('complete parenthetical words, extended kana and confirmed name stems remain searchable', () => {
+  assert.deepEqual(japaneseTerms('HH式ヴァルキリーAkyo', true), ['ヴァルキリー']);
+  const rows = prepareCatalogItems([
+    { ...item('1', '動物/ねこ', '作者'), nickname: 'くろねこAkyo' },
+    item('2', '動物/ねこ,Quest(Android)/Beta', '作者'),
+  ]);
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: 'Android/Beta' })), ['2']);
+  assert.deepEqual(ids(filterCatalog(rows, { searchQuery: 'And/Beta' })), []);
+  for (const q of ['猫', '猫akyo']) {
+    assert.deepEqual(ids(rows.filter(row => catalogTextMatcher(q)(row._searchIndex!))), ['1']);
   }
 });
 

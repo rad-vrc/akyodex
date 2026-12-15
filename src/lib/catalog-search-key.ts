@@ -8,7 +8,7 @@ export function catalogSearchKey(value: string | undefined): string {
 // Don't split a kana word internally: うし is not a synonym for ぼうし.
 export function japaneseTerms(value: string, isName = false): string[] {
   // In HH式ロボット the ASCII maker is not part of the Japanese motif.
-  const source = isName ? value.replace(/([a-z0-9_])式(?=[\p{Script=Han}ぁ-んァ-ン])/giu, "$1") : value;
+  const source = isName ? value.replace(/([a-z0-9_])式(?=[\p{Script=Han}\u3041-\u3096\u30A1-\u30F6])/giu, "$1") : value;
   const terms: string[] = source.match(/[\p{Script=Han}々\u3041-\u3096\u30A1-\u30F6ー]+/gu) ?? [];
   // いちごまめAkyo and まめもちAkyo share the base motif's spelling.
   // Real beans aren't variants of 空 or 枝.

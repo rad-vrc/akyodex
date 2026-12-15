@@ -53,7 +53,13 @@ function categoryForms(label: string): CategoryForms {
     const first = word.match(/^[\p{Script=Han}々\u3041-\u3096ー]+/u)?.[0];
     const variants = first ? (aliases[first] ?? []).map(a => a + word.slice(first.length)) : [];
     if (word) literal.push(word + suffix);
+    if (word && suffix === ")" && parts[i - 1]?.endsWith("(")) literal.push(word);
     if (suffix !== readingSuffix) inferred.add(word + readingSuffix);
+    // Treat the stem as an alias, so 正月 matches お正月 but 正 alone does not.
+    // Never strip kana-only words such as おおかみ.
+    if (/^お\p{Script=Han}/u.test(word)) {
+      variants.push(word.slice(1), ...variants.filter(v => v.startsWith("お")).map(v => v.slice(1)));
+    }
     for (const variant of variants) {
       inferred.add(variant + suffix);
       inferred.add(variant + readingSuffix);
@@ -96,13 +102,11 @@ function addNameAliases(target: Set<string>, name: string): void {
     }
     for (const alias of aliases[word] ?? []) {
       target.add(alias);
-      // Keep the real ending on embedded readings too (チーズ牛丼Akyo → ぎゅうどんAkyo).
+      // Keep the versioned ending for motifs such as 足長狐 after a maker prefix.
       if (ending && /^\p{Script=Han}/u.test(word) && name.endsWith(word + ending)) {
         target.add(alias + ending);
       }
-      const alternative = name.replace(word, alias);
-      target.add(alternative);
-      target.add(alternative.replace(/(akyo)\d+$/, "$1"));
+      target.add(name.replace(word, alias));
     }
   }
 }
@@ -158,7 +162,10 @@ export function buildCatalogSearchIndex(
     for (const name of names) {
       const ending = name.match(/akyo\d*$/)?.[0];
       if (!ending || !name.endsWith(label + ending)) continue;
-      for (const alias of aliases[label]) alternatives.add(alias + ending);
+      for (const alias of aliases[label]) {
+        alternatives.add(alias);
+        alternatives.add(alias + ending);
+      }
     }
   }
   return { partial, categories: [...categories], categoryAliases: [...categoryAliases], aliases: [...alternatives] };
