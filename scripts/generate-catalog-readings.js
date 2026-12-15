@@ -29,6 +29,7 @@ const preferred = new Map(Object.entries({
   爆散: ['ばくさん'], 喰葉園: ['くらばえん', 'くらばがーでん'],
   喵子立大功: ['miaozilidagong', 'miao zi li da gong'],
   魚頭族: ['ぎょとうぞく'], たこ皮: ['たこがわ'], 休憩処: ['きゅうけいどころ'],
+  墓石: ['ぼせき', 'はかいし'],
   多耳症: ['たじしょう', 'たみみしょう'], 木の実: ['きのみ', 'このみ'],
   亜魚露とる: ['あぎょろとる'], 京獣戯画: ['きょうじゅうぎが'],
   電彩の縁側: ['でんさいのえんがわ'], 聖雪おらとりうむ: ['せいせつおらとりうむ'],
@@ -65,12 +66,25 @@ const han = /\p{Script=Han}/u;
 // elsewhere in the catalog must not license a split inside a verb or suffix.
 function embeddedReadings(term, tokenizer) {
   const key = catalogSearchKey(term);
-  if (!/[\u3041-\u3096ー]\p{Script=Han}/u.test(key)) return [];
+  if (!/.\p{Script=Han}/u.test(key)) return [];
   const parts = new Set();
+  const readings = new Set();
   for (const token of tokenizer.tokenize(term)) {
     const start = token.word_position - 1;
     if (!start || token.pos !== '名詞' || !['一般', '固有名詞', 'サ変接続'].includes(token.pos_detail_1)) continue;
-    if (!/[\u3041-\u3096ー]/u.test(key[start - 1])) continue;
+    // Inside a kanji run require an independent, multi-character noun.
+    // Single characters often change reading in compounds (牛丼, 足長狐).
+    if (han.test(key[start - 1])) {
+      if (!/^\p{Script=Han}{2}/u.test(token.surface_form)) continue;
+      const tail = key.slice(start);
+      if (token.pos_detail_1 === '固有名詞' && !phraseBoundary.test(tail)) continue;
+      if (tail === token.surface_form + 'の') continue;
+      // Keep the contextual reading (番出口 -> でぐち, not いでぐち).
+      if (token.surface_form === tail && token.reading && !preferred.has(tail) && !phrases.has(tail)) {
+        readings.add(catalogSearchKey(token.reading));
+        continue;
+      }
+    } else if (!/[\u3041-\u3096ー]/u.test(key[start - 1])) continue;
     const suffix = term.slice(start);
     if (!/^\p{Script=Han}/u.test(suffix) || suffix.startsWith('式')) continue;
     if (suffix.length === 1 && key[start - 1] !== 'の') continue;
@@ -78,7 +92,8 @@ function embeddedReadings(term, tokenizer) {
   }
   // IPADIC treats お姫様 as one word, unlike お祭り.
   if (key.startsWith('お姫様')) parts.add(term.slice(1));
-  const readings = new Set();
+  // 喫茶雨音 (COFFEE SHOP AMANE) is distinct from 雨音 (Rain Sounds).
+  if (key.includes('喫茶雨音')) readings.add('あまね');
   for (const part of parts) {
     for (const reading of preferred.get(catalogSearchKey(part)) ?? [readCompound(part, tokenizer)]) {
       if (/^[\u3041-\u3096ー]+$/.test(reading)) readings.add(reading);

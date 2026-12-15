@@ -20,6 +20,8 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     '吸い込まれる', 'お子様ランチ', 'プリン屋さん', 'ブロック型キツネツキ式狐', 'すし水勤務の',
     'からす的な何か', 'ギミック用のモデル', '作りすぎて仕方なく', '海に近い部屋', 'かき氷きつね',
     'ゼリー入りコップ', 'HH式ロボット', 'NEET式泡', '黒着ぐるみ',
+    '星空図書館', '集会所会場', '横浜家系ラーメン', '強制ミュート喫茶雨音', '雨音', '墓石',
+    '魔理沙', '番出口',
   ].map(nickname => ({ nickname: nickname + 'Akyo' }));
   const readings = generateReadings(fixtures, tokenizer);
   assert.deepEqual(readings.足長狐, ['あしながきつね']);
@@ -61,6 +63,17 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
   assert.equal(readings.式泡, undefined);
   assert.deepEqual(readings.泡, ['あわ']);
   assert.deepEqual(readings['@海に近い部屋'], ['へや']);
+  assert.deepEqual(readings['@星空図書館'], ['としょかん']);
+  assert.deepEqual(readings['@集会所会場'], ['かいじょう']);
+  assert.deepEqual(readings['@番出口'], ['でぐち']);
+  assert.equal(readings['@魔理沙'], undefined);
+  assert.equal(readings['@喵子立大功'], undefined);
+  assert.ok(readings['@横浜家系らーめん'].includes('いえけいらーめん'));
+  assert.ok(readings['@強制みゅーと喫茶雨音'].includes('あまね'));
+  assert.deepEqual(readings.雨音, ['あまおと']);
+  assert.deepEqual(readings.墓石, ['ぼせき', 'はかいし']);
+  assert.equal(readings['@足長狐'], undefined);
+  assert.deepEqual(readings['@ちーず牛丼'], ['ぎゅうどん']);
   for (const key of ['吸い込まれる', 'お子様らんち', 'ぷりん屋さん', 'ぶろっく型きつねつき式狐',
     'すし水勤務の', 'からす的な何か', 'ぎみっく用のもでる', '作りすぎて仕方なく',
     'かき氷きつね', 'ぜりー入りこっぷ']) {
