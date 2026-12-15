@@ -10,6 +10,7 @@ export function catalogTextMatcher(query: string) {
   const singleKanji = /^\p{Script=Han}$/u.test(query);
   return (index: CatalogSearchIndex) =>
     index.partial.some(value => value.includes(query)) ||
+    index.authors.includes(query) ||
     index.aliases.some(alias => singleKanji ? alias === query : alias.startsWith(query)) ||
     (nameQuery !== query && (index.partial.some(value => value.includes(nameQuery)) ||
       index.aliases.some(alias => alias.startsWith(nameQuery))));
@@ -101,8 +102,8 @@ export function filterCatalog(data: readonly AkyoData[], options: AkyoFilterOpti
     const matchesText = catalogTextMatcher(query);
     filtered = filtered.filter((akyo) => {
       const index = akyo._searchIndex ?? buildCatalogSearchIndex(akyo);
-      // Only literal names/IDs/authors use substring matching. Categories
-      // require an exact level or path match so 牛 doesn't pull in 牛乳.
+      // Only literal IDs and names use substring matching. Authors and
+      // categories require exact matches so 牛 doesn't pull in 牛乳 or -野牛-.
       return matchesText(index) ||
         (categoryQuery !== "" && (levels
           ? index.categories.some(path => matchesCategoryPath(path, levels))

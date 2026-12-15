@@ -146,6 +146,7 @@ export function parseCatalogMultiValueField(value: string): string[] {
 export function buildCatalogSearchIndex(
   akyo: AkyoData,
   paths = akyo.parsedCategory ?? parseCatalogMultiValueField(akyo.category || akyo.attribute || ""),
+  parsedAuthors = akyo.parsedAuthor ?? parseCatalogMultiValueField(akyo.author || akyo.creator || ""),
 ): CatalogSearchIndex {
   const names = [akyo.nickname, akyo.avatarName].map(catalogSearchKey);
   for (const name of names.slice()) {
@@ -153,8 +154,15 @@ export function buildCatalogSearchIndex(
   }
   const partial = [
     catalogSearchKey(akyo.id), catalogSearchKey(formatDisplayId(akyo)),
-    ...names, catalogSearchKey(akyo.author || akyo.creator),
+    ...names,
   ];
+  const authorSet = new Set<string>();
+  const rawAuthor = catalogSearchKey(akyo.author || akyo.creator);
+  if (rawAuthor) authorSet.add(rawAuthor);
+  for (const author of parsedAuthors) {
+    const key = catalogSearchKey(author);
+    if (key) authorSet.add(key);
+  }
   const alternatives = new Set<string>();
   const endings = resolveEntryType(akyo) === "avatar"
     ? new Set(
@@ -202,7 +210,13 @@ export function buildCatalogSearchIndex(
       }
     }
   }
-  return { partial, categories: [...categories], categoryAliases: [...categoryAliases], aliases: [...alternatives] };
+  return {
+    partial,
+    authors: [...authorSet],
+    categories: [...categories],
+    categoryAliases: [...categoryAliases],
+    aliases: [...alternatives],
+  };
 }
 
 function prepareCatalogItem(item: AkyoData): AkyoData {
@@ -212,13 +226,13 @@ function prepareCatalogItem(item: AkyoData): AkyoData {
 
   const parsedCategory = item.parsedCategory ??
     parseCatalogMultiValueField(item.category || item.attribute || "");
+  const parsedAuthor = item.parsedAuthor ??
+    parseCatalogMultiValueField(item.author || item.creator || "");
   return {
     ...item,
     parsedCategory,
-    parsedAuthor:
-      item.parsedAuthor ??
-      parseCatalogMultiValueField(item.author || item.creator || ""),
-    _searchIndex: item._searchIndex ?? buildCatalogSearchIndex(item, parsedCategory),
+    parsedAuthor,
+    _searchIndex: item._searchIndex ?? buildCatalogSearchIndex(item, parsedCategory, parsedAuthor),
   };
 }
 
@@ -295,6 +309,7 @@ function areEquivalentCatalogItems(left: AkyoData, right: AkyoData): boolean {
     equalStringArrays(left.parsedCategory, right.parsedCategory) &&
     equalStringArrays(left.parsedAuthor, right.parsedAuthor) &&
     equalStringArrays(left._searchIndex?.partial, right._searchIndex?.partial) &&
+    equalStringArrays(left._searchIndex?.authors, right._searchIndex?.authors) &&
     equalStringArrays(left._searchIndex?.categories, right._searchIndex?.categories) &&
     equalStringArrays(left._searchIndex?.categoryAliases, right._searchIndex?.categoryAliases) &&
     equalStringArrays(left._searchIndex?.aliases, right._searchIndex?.aliases)
