@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-14T07:24:07.020Z",
+  "updatedAt": "2026-12-16T02:15:13.299Z",
   "count": 1098,
   "data": [
     {
@@ -1696,6 +1696,7 @@
     {
       "id": "0151",
       "entryType": "avatar",
+      "displaySerial": "0151",
       "nickname": "Cow Akyo",
       "avatarName": "Akyo Cow 256",
       "category": "Animal,Animal/Cow,Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Body Part,Body Part/Ear,Body Part/Horn,Body Part/Tail,Color,Color/White Tones,Color/Black Tones,Style,Style/Low-poly,Color/Achromatic Colors",

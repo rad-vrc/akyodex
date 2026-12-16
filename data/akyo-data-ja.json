@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-14T07:24:06.987Z",
+  "updatedAt": "2026-12-16T02:15:13.260Z",
   "count": 1098,
   "data": [
     {
@@ -1696,10 +1696,11 @@
     {
       "id": "0151",
       "entryType": "avatar",
-      "nickname": "うしAkyo",
+      "displaySerial": "0151",
+      "nickname": "ローポリうしAkyo",
       "avatarName": "Akyo Cow 256",
       "category": "動物,動物/うし,対応機種,対応機種/PC,対応機種/Quest(Android),器官,器官/耳,器官/角,器官/しっぽ,色,色/白色系,色/黒色系,作風・スタイル,作風・スタイル/ローポリ,色/無彩色系",
-      "comment": "海外の方が作られたうしAkyo",
+      "comment": "なんか違う！？",
       "author": "Dithuzad",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_4df81f11-643b-43e9-abd8-c15aa109a37a",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_4df81f11-643b-43e9-abd8-c15aa109a37a"
