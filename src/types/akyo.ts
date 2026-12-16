@@ -6,6 +6,7 @@ export type AkyoEntryType = "avatar" | "world" | "booth";
 
 export interface CatalogSearchIndex {
   partial: string[];
+  authors: string[];
   categories: string[];
   categoryAliases: string[];
   aliases: string[];

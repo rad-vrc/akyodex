@@ -54,7 +54,7 @@ test('shared search normalizes case and kana and supports internal IDs', () => {
   assert.deepEqual(ids(filterCatalog(data, { searchQuery: '0002' })), ['0002']);
 });
 
-test('category matches require exact labels or hierarchy paths; names and authors stay partial', () => {
+test('category and author matches require exact terms; IDs and names stay partial', () => {
   const rows = [
     item('0001', 'ファッション・装備/ぼうし', '作者'),
     item('0002', '動物/うし', '作者'),
@@ -64,12 +64,16 @@ test('category matches require exact labels or hierarchy paths; names and author
     item('0006', 'その他、飲食/食べ物/野菜/きゅうり', '作者'),
     item('0007', '動物/ウミウシ', '作者'),
     { ...item('0008', '素材・原材料/牛乳', '作者'), nickname: 'バニラアイスAkyo' },
+    item('0009', '動物/きつね', '-野牛-'),
   ];
   for (const input of [rows, prepareCatalogItems(rows)]) {
     const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
     for (const q of ['うし', 'ウシ', 'ｳｼ']) {
-      assert.deepEqual(search(q), ['0002', '0003', '0004', '0005'], q);
+      assert.deepEqual(search(q), ['0002', '0003', '0004'], q);
     }
+    assert.deepEqual(search('こうし'), ['0005']);
+    for (const q of ['-野牛-', '－野牛－']) assert.deepEqual(search(q), ['0009'], q);
+    assert.deepEqual(search('野牛'), []);
     for (const q of ['ぼうし', '帽', '帽子', 'ファッション',
       '装備', 'そうび', 'ふぁっしょん・そうび/帽子', '装備/ぼうし']) {
       assert.deepEqual(search(q), ['0001'], q);
@@ -87,9 +91,21 @@ test('category matches require exact labels or hierarchy paths; names and author
     assert.deepEqual(search('牛'), ['0002']);
     assert.deepEqual(search('/うし'), ['0002']);
     assert.deepEqual(search('/動物/牛'), ['0002']);
-    assert.deepEqual(search('動物/'), ['0002', '0003', '0007']);
+    assert.deepEqual(search('動物/'), ['0002', '0003', '0007', '0009']);
     assert.deepEqual(search('パロディ/超かぐや姫'), []);
     assert.deepEqual(ids(filterCatalog(input, { searchQuery: 'ウシ', categories: ['動物/うし'] })), ['0002']);
+  }
+});
+
+test('author search matches each complete author name case-insensitively without partial hits', () => {
+  for (const input of [data, prepareCatalogItems(data)]) {
+    const search = (searchQuery: string) => ids(filterCatalog(input, { searchQuery }));
+    assert.deepEqual(search('作者A'), ['0001']);
+    assert.deepEqual(search('作者a'), ['0001']);
+    assert.deepEqual(search('作者B'), ['0001', '0002']);
+    assert.deepEqual(search('作者C'), ['0003']);
+    assert.deepEqual(search('作者A、作者B'), ['0001']);
+    assert.deepEqual(search('作者'), []);
   }
 });
 
