@@ -221,6 +221,7 @@ export function ZukanClient({
   const {
     data,
     filteredData,
+    datasetVersion,
     error,
     loading,
     filterData,
@@ -684,11 +685,16 @@ export function ZukanClient({
   }, [handleScroll]);
 
   // フィルター適用
+  const randomShuffleKeyRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isCurrentDatasetComplete) return;
 
     if (randomMode) {
-      // ランダム表示中はエントリ種別フィルターのみ反映して再シャッフル
+      // 引き直すのは「ランダムに入った時・種別フィルターの変更・カタログの差し替え」だけ。
+      // 並び順の切り替えやお気に入りの登録でもこの effect は走るが、表示中の 20 件は保つ
+      const shuffleKey = `${datasetVersion}|${entryTypeFilter ?? ""}`;
+      if (randomShuffleKeyRef.current === shuffleKey) return;
+      randomShuffleKeyRef.current = shuffleKey;
       filterData(
         {
           searchQuery: "",
@@ -699,6 +705,7 @@ export function ZukanClient({
       );
       return;
     }
+    randomShuffleKeyRef.current = null;
     // 最新100件は「先に最新100件を選び、その中を他の条件で絞る」。
     // 絞り込み条件はそのまま渡し、latestCount を足すだけ（順序は filterCatalog 側）
     filterData(
@@ -732,6 +739,7 @@ export function ZukanClient({
     entryTypeFilter,
     filterData,
     isCurrentDatasetComplete,
+    datasetVersion,
   ]);
 
   // ソート切替
@@ -757,21 +765,14 @@ export function ZukanClient({
       setRandomMode(false);
     } else {
       setRandomMode(true);
-      // 最新100件とは排他。エントリ種別フィルターは維持し、他はリセット
+      // 最新100件とは排他。エントリ種別フィルターは維持し、他はリセット。
+      // 抽選はフィルター適用の effect が 1 回だけ行う（ここでも引くと 2 回入れ替わる）
       setLatestMode(false);
       setSearchQuery("");
       setSelectedAttributes([]);
       setCategoryMatchMode("or");
       setSelectedCreators([]);
       setFavoritesOnly(false);
-      filterData(
-        {
-          searchQuery: "",
-          randomCount: 20,
-          entryTypeFilter,
-        },
-        sortAscending,
-      );
     }
   };
 

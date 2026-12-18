@@ -24,6 +24,9 @@ export function useAkyoData(initialData: AkyoData[] = []) {
   // 初期状態でSSRデータを直接設定（「見つかりませんでした」の一瞬表示を防止）
   const [data, setData] = useState<AkyoData[]>(initialData);
   const [filteredData, setFilteredData] = useState<AkyoData[]>(initialData);
+  // カタログを差し替えた回数。お気に入りの切り替えでも data は作り直されるので、
+  // 「中身が入れ替わった」ことは data の参照では見分けられない
+  const [datasetVersion, setDatasetVersion] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dataRef = useRef<AkyoData[]>(initialData);
@@ -206,6 +209,7 @@ export function useAkyoData(initialData: AkyoData[] = []) {
     filteredDataRef.current = dataWithFavorites;
     setData(dataWithFavorites);
     setFilteredData(dataWithFavorites);
+    setDatasetVersion((version) => version + 1);
   }, []);
 
   // フィルタリング機能
@@ -255,6 +259,7 @@ export function useAkyoData(initialData: AkyoData[] = []) {
   return {
     data,
     filteredData,
+    datasetVersion,
     loading,
     error,
     filterData,
