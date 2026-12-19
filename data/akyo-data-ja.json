@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-16T02:15:13.260Z",
-  "count": 1098,
+  "updatedAt": "2026-12-19T13:34:48.629Z",
+  "count": 1099,
   "data": [
     {
       "id": "0001",
@@ -12864,6 +12864,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_37486c87-53e7-4f93-914c-ae420bdb8295",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_37486c87-53e7-4f93-914c-ae420bdb8295",
       "urlUpdatedAt": "2026-12-14T07:24:06.943Z"
+    },
+    {
+      "id": "2115",
+      "entryType": "world",
+      "displaySerial": "0141",
+      "nickname": "【Open Beta】Akyoにカプチーノを。｜Forest Cafe Simulator",
+      "avatarName": "【Open Beta】Akyoにカプチーノを。｜Forest Cafe Simulator",
+      "category": "ワールド,対応機種,対応機種/PC,対応機種/Quest(Android),対応機種/iOS",
+      "comment": "",
+      "author": "makura_munmun",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_1184841c-5fd8-4df7-b021-ab6adedecc8d",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_1184841c-5fd8-4df7-b021-ab6adedecc8d",
+      "urlUpdatedAt": "2026-12-19T13:34:48.587Z"
     }
   ]
 }
