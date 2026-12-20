@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-19T13:34:48.629Z",
-  "count": 1099,
+  "updatedAt": "2026-12-20T03:24:51.113Z",
+  "count": 1100,
   "data": [
     {
       "id": "0001",
@@ -12877,6 +12877,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_1184841c-5fd8-4df7-b021-ab6adedecc8d",
       "avatarUrl": "https://vrchat.com/home/world/wrld_1184841c-5fd8-4df7-b021-ab6adedecc8d",
       "urlUpdatedAt": "2026-12-19T13:34:48.587Z"
+    },
+    {
+      "id": "2116",
+      "entryType": "avatar",
+      "displaySerial": "0959",
+      "nickname": "VRAkyo",
+      "avatarName": "Ugai VR",
+      "category": "対応機種,対応機種/PC,チョコミント類,色,色/緑色系,色/青色系,機械,ファッション・装備,ファッション・装備/メガネ・サングラス",
+      "comment": "ぶいちゃしてるのかな？",
+      "author": "Rat_San",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_4fcf4414-0e3c-4935-a694-a1f398d1707e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_4fcf4414-0e3c-4935-a694-a1f398d1707e",
+      "urlUpdatedAt": "2026-12-20T03:24:51.031Z"
     }
   ]
 }
