@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-20T06:22:10.277Z",
-  "count": 1102,
+  "updatedAt": "2026-12-20T06:26:30.517Z",
+  "count": 1103,
   "data": [
     {
       "id": "0001",
@@ -13606,6 +13606,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_8130b4a8-fcbd-4d2f-9127-d4706a843fa4",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_8130b4a8-fcbd-4d2f-9127-d4706a843fa4",
       "urlUpdatedAt": "2026-12-20T06:22:10.091Z"
+    },
+    {
+      "id": "2119",
+      "entryType": "avatar",
+      "displaySerial": "0962",
+      "nickname": "クマノミAkyo",
+      "avatarName": "akyo_クマノミ",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),색상,색상/주황색 계열,동물,동물/해양생물,동물/물고기,환경・날씨,환경・날씨/수역,기관,기관/팔,기관/꼬리,기능・특성,기능・특성/잠수,환경・날씨/육지",
+      "comment": "【ささのきの手記】\n暖かい海に生息する。サンゴ礁の近くでよく見かける。群れでいることが多いが、単独で泳いでいたり陸上を歩いていたりとそのへんは自由である",
+      "author": "ささのき",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_c86aeee0-aab5-44b3-9687-0d7a8b423447",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_c86aeee0-aab5-44b3-9687-0d7a8b423447",
+      "urlUpdatedAt": "2026-12-20T06:26:30.381Z"
     }
   ]
 }
