@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-20T06:26:30.517Z",
-  "count": 1103,
+  "updatedAt": "2026-12-20T08:23:18.569Z",
+  "count": 1104,
   "data": [
     {
       "id": "0001",
@@ -13619,6 +13619,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_c86aeee0-aab5-44b3-9687-0d7a8b423447",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_c86aeee0-aab5-44b3-9687-0d7a8b423447",
       "urlUpdatedAt": "2026-12-20T06:26:30.381Z"
+    },
+    {
+      "id": "2120",
+      "entryType": "world",
+      "displaySerial": "0142",
+      "nickname": "Sasanoki's Akyo Gallery 03 -ささのきAkyoギャラリー-",
+      "avatarName": "Sasanoki's Akyo Gallery 03 -ささのきAkyoギャラリー-",
+      "category": "월드,지원 기기,지원 기기/PC,지원 기기/Quest(Android),지원 기기/iOS",
+      "comment": "",
+      "author": "yuwa1027",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_5673cf8e-1287-40ab-ae37-857a4f038f7a",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_5673cf8e-1287-40ab-ae37-857a4f038f7a",
+      "urlUpdatedAt": "2026-12-20T08:23:18.422Z"
     }
   ]
 }
