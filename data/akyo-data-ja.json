@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-20T06:17:11.516Z",
-  "count": 1101,
+  "updatedAt": "2026-12-20T06:22:10.169Z",
+  "count": 1102,
   "data": [
     {
       "id": "0001",
@@ -12903,6 +12903,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_15d92e61-2740-4eed-8753-ba16f09e2ae2",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_15d92e61-2740-4eed-8753-ba16f09e2ae2",
       "urlUpdatedAt": "2026-12-20T06:17:11.437Z"
+    },
+    {
+      "id": "2118",
+      "entryType": "avatar",
+      "displaySerial": "0961",
+      "nickname": "それはさておきエネルギーバンドについて話そAkyo",
+      "avatarName": "それはさておきエネルギーバンドについて話そ？",
+      "category": "対応機種,対応機種/PC,チョコミント類,ギミック・特殊,ギミック・特殊/シェーダー,色,色/黒色系,色/無彩色系",
+      "comment": "たくさんの小さなAkyoが高速で動いてる！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_8130b4a8-fcbd-4d2f-9127-d4706a843fa4",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_8130b4a8-fcbd-4d2f-9127-d4706a843fa4",
+      "urlUpdatedAt": "2026-12-20T06:22:10.091Z"
     }
   ]
 }
