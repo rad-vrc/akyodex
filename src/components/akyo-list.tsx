@@ -1,5 +1,6 @@
 'use client';
 
+import { getCatalogAvatarCardImageSrc } from '@/components/akyo-card';
 import { CategoryBadges } from '@/components/category-badges';
 import { IconHeart, IconHeartOutline, IconInfoCircle, IconVRChat } from '@/components/icons';
 import { parseAndSortCategories } from '@/lib/akyo-data-helpers';
@@ -151,7 +152,13 @@ export function AkyoList({ data, lang = 'ja', onToggleFavorite, onShowDetail }: 
                     {renderRowDetailTrigger(akyo, rowDetailLabel, { hiddenFromAssistiveTech: true })}
                     <div className="list-image-wrapper relative z-10 pointer-events-none">
                       <Image
-                        src={buildAvatarImageUrl(akyo.id, sourceUrl, 96)}
+                        // アバターの縮小変換は w=768 だけに効く。w=96 だと R2 の原画像がそのまま届くので、
+                        // カードと同じ URL にして変換済み画像とブラウザーのキャッシュを共有する
+                        src={
+                          isWorldEntry
+                            ? buildAvatarImageUrl(akyo.id, sourceUrl, 96)
+                            : getCatalogAvatarCardImageSrc(akyo)
+                        }
                         alt={akyo.avatarName || akyo.nickname}
                         width={48}
                         height={48}
