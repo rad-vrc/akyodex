@@ -16,7 +16,7 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     'デカケツ巨乳', '栬くん式ボクセル', '第二回右近弐式フォトコン展示会場',
     '第三回右近弐式フォトコンテスト展示会場', '第四回右近弐式集会',
     'チーズ牛丼', 'お祭り', 'お姫様', 'Akyoの惑星', 'スーパー汎用', 'うな重', 'ぼうし', '狐ノ庭',
-    '魚頭族', 'タコ皮', '休憩処', 'スク水', 'スク水あきょう', '目', '火', '絵',
+    '魚頭族', 'タコ皮', '休憩処', '雪像', 'スク水', 'スク水あきょう', '目', '火', '絵',
     '吸い込まれる', 'お子様ランチ', 'プリン屋さん', 'ブロック型キツネツキ式狐', 'すし水勤務の',
     'からす的な何か', 'ギミック用のモデル', '作りすぎて仕方なく', '海に近い部屋', 'かき氷きつね',
     'ゼリー入りコップ', 'HH式ロボット', 'NEET式泡', '黒着ぐるみ',
@@ -56,7 +56,7 @@ test('IPADIC and shared corrections work on a fixture independent of live avatar
     第四回右近弐式集会: 'だいよんかいうこんにしきしゅうかい',
   })) assert.ok(readings[key]?.includes(expected), key);
   for (const [key, reading] of Object.entries({
-    魚頭族: 'ぎょとうぞく', たこ皮: 'たこがわ', 休憩処: 'きゅうけいどころ',
+    魚頭族: 'ぎょとうぞく', たこ皮: 'たこがわ', 休憩処: 'きゅうけいどころ', 雪像: 'せつぞう',
     すく水: 'すくみず', すく水あきょう: 'すくみずあきょう', 着ぐるみ: 'きぐるみ',
   })) assert.deepEqual(readings[key], [reading], key);
   assert.equal(readings.式ろぼっと, undefined);
