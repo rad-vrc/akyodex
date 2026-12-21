@@ -1167,6 +1167,10 @@
     "en": "Environment・Weather/Waters",
     "ko": "환경・날씨/수역"
   },
+  "環境・天候/氷雪": {
+    "en": "Environment・Weather/Frozen Regions",
+    "ko": "환경・날씨/빙설"
+  },
   "環境・天候/砂漠": {
     "en": "Environment・Weather/Desert",
     "ko": "환경・날씨/사막"
@@ -1178,10 +1182,6 @@
   "環境・天候/雨": {
     "en": "Environment・Weather/Rain",
     "ko": "환경・날씨/비"
-  },
-  "環境・天候/雪・氷": {
-    "en": "Environment・Weather/Snow・Ice",
-    "ko": "환경・날씨/눈・얼음"
   },
   "生ける伝説": {
     "en": "Living Legend",
@@ -1215,10 +1215,6 @@
     "en": "Material・Raw Material/Water",
     "ko": "소재・원재료/물"
   },
-  "素材・原材料/氷": {
-    "en": "Material・Raw Material/Ice",
-    "ko": "소재・원재료/얼음"
-  },
   "素材・原材料/牛乳": {
     "en": "Material・Raw Material/Milk",
     "ko": "소재・원재료/우유"
@@ -1230,6 +1226,10 @@
   "素材・原材料/金属": {
     "en": "Material・Raw Material/Metal",
     "ko": "소재・원재료/금속"
+  },
+  "素材・原材料/雪・氷": {
+    "en": "Material・Raw Material/Snow・Ice",
+    "ko": "소재・원재료/눈・얼음"
   },
   "自然": {
     "en": "Nature",
