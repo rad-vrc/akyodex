@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-20T08:23:18.525Z",
-  "count": 1104,
+  "updatedAt": "2026-12-21T20:30:31.567Z",
+  "count": 1105,
   "data": [
     {
       "id": "0001",
@@ -12942,6 +12942,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_5673cf8e-1287-40ab-ae37-857a4f038f7a",
       "avatarUrl": "https://vrchat.com/home/world/wrld_5673cf8e-1287-40ab-ae37-857a4f038f7a",
       "urlUpdatedAt": "2026-12-20T08:23:18.422Z"
+    },
+    {
+      "id": "2121",
+      "entryType": "avatar",
+      "displaySerial": "0963",
+      "nickname": "雪像Akyo",
+      "avatarName": "雪像Akyo",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Season,Season/Winter,Art,Art/Sculpture・Statue,Physique・Shape・Texture,Physique・Shape・Texture/Cold,Color,Color/White Tones,Color/Achromatic Colors,Mint Chocolate,Environment・Weather,Environment・Weather/Snow・Ice,Physique・Shape・Texture/Hard",
+      "comment": "巨大なAkyoが雪まつりにいたらいいなー！",
+      "author": "ヴォストク",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_5a02a9be-4ed4-428c-89d8-8bde842a159d",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_5a02a9be-4ed4-428c-89d8-8bde842a159d",
+      "urlUpdatedAt": "2026-12-21T20:30:31.441Z"
     }
   ]
 }
