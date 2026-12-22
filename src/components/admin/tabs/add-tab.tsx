@@ -768,8 +768,9 @@ export function AddTab({ userRole, categories, authors, attributes, creators, on
         return;
       }
 
-      const canvasW = 300;
-      const canvasH = 200;
+      // プレビュー枠（300x200）と同じ 3:2。幅は配信側の縮小変換（avatar-card-image.ts の 768px）に合わせる
+      const canvasW = 768;
+      const canvasH = 512;
       const canvas = document.createElement('canvas');
       canvas.width = canvasW;
       canvas.height = canvasH;
