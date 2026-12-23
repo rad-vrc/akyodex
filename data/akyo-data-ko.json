@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-21T21:43:49.173Z",
+  "updatedAt": "2026-12-23T11:11:43.571Z",
   "count": 1105,
   "data": [
     {
@@ -12049,12 +12049,13 @@
       "displaySerial": "0871",
       "nickname": "ニラAkyo",
       "avatarName": "akyo_ニラ",
-      "category": "지원 기기,지원 기기/PC,관계,관계/혈연,식음료,식음료/음식,식음료/음식/채소,색상,색상/초록색 계열",
+      "category": "지원 기기,지원 기기/PC,관계,관계/혈연,식음료,식음료/음식,식음료/음식/채소,색상,색상/초록색 계열,Booth",
       "comment": "【ささのきの手記】\nとっても元気。栄養豊富という話もある。ネギakyoの親戚でもある",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_57bc5f02-7c81-4ce6-a91d-dc7623395e56",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_57bc5f02-7c81-4ce6-a91d-dc7623395e56",
-      "urlUpdatedAt": "2026-09-22T17:59:17.765Z"
+      "boothUrl": "https://sasanoki.booth.pm/items/9489081",
+      "urlUpdatedAt": "2026-12-23T11:11:43.393Z"
     },
     {
       "id": "0985",
