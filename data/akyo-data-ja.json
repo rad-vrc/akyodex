@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-23T11:11:43.469Z",
-  "count": 1105,
+  "updatedAt": "2026-12-25T11:19:04.715Z",
+  "count": 1106,
   "data": [
     {
       "id": "0001",
@@ -12956,6 +12956,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_5a02a9be-4ed4-428c-89d8-8bde842a159d",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_5a02a9be-4ed4-428c-89d8-8bde842a159d",
       "urlUpdatedAt": "2026-12-21T20:30:31.441Z"
+    },
+    {
+      "id": "2122",
+      "entryType": "world",
+      "displaySerial": "0143",
+      "nickname": "山も海もない田舎",
+      "avatarName": "山も海もない田舎",
+      "category": "ワールド,対応機種,対応機種/PC",
+      "comment": "",
+      "author": "あるてに ⁄ Arteni",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_73b58d97-56a8-4145-a42b-326e8e345348",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_73b58d97-56a8-4145-a42b-326e8e345348",
+      "urlUpdatedAt": "2026-12-25T11:19:04.641Z"
     }
   ]
 }
