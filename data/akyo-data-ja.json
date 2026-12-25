@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-25T14:41:58.449Z",
-  "count": 1107,
+  "updatedAt": "2026-12-25T14:50:28.583Z",
+  "count": 1108,
   "data": [
     {
       "id": "0001",
@@ -12982,6 +12982,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
       "urlUpdatedAt": "2026-12-25T14:40:52.285Z"
+    },
+    {
+      "id": "2124",
+      "entryType": "avatar",
+      "displaySerial": "0965",
+      "nickname": "にぼし布教Akyo",
+      "avatarName": "Akyo214",
+      "category": "対応機種,対応機種/PC,対応機種/Quest(Android),チョコミント類,色,色/青色系,色/緑色系,器官,器官/腕,飲食,飲食/食べ物,動物,動物/魚,季節,季節/冬,国,国/日本,行事・文化",
+      "comment": "2月14日は煮干しの日なんだって！",
+      "author": "ばるたる",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
+      "urlUpdatedAt": "2026-12-25T14:50:28.523Z"
     }
   ]
 }

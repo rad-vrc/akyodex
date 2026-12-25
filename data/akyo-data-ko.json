@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-25T14:41:58.516Z",
-  "count": 1107,
+  "updatedAt": "2026-12-25T14:50:28.686Z",
+  "count": 1108,
   "data": [
     {
       "id": "0001",
@@ -13672,6 +13672,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
       "urlUpdatedAt": "2026-12-25T14:40:52.285Z"
+    },
+    {
+      "id": "2124",
+      "entryType": "avatar",
+      "displaySerial": "0965",
+      "nickname": "にぼし布教Akyo",
+      "avatarName": "Akyo214",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),초코민트류,색상,색상/파란색 계열,색상/초록색 계열,기관,기관/팔,식음료,식음료/음식,동물,동물/물고기,계절,계절/겨울,나라,나라/일본,행사・문화",
+      "comment": "2月14日は煮干しの日なんだって！",
+      "author": "ばるたる",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
+      "urlUpdatedAt": "2026-12-25T14:50:28.523Z"
     }
   ]
 }
