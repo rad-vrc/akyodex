@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-25T11:19:04.767Z",
-  "count": 1106,
+  "updatedAt": "2026-12-25T14:40:52.389Z",
+  "count": 1107,
   "data": [
     {
       "id": "0001",
@@ -12969,6 +12969,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_73b58d97-56a8-4145-a42b-326e8e345348",
       "avatarUrl": "https://vrchat.com/home/world/wrld_73b58d97-56a8-4145-a42b-326e8e345348",
       "urlUpdatedAt": "2026-12-25T11:19:04.641Z"
+    },
+    {
+      "id": "2123",
+      "entryType": "avatar",
+      "displaySerial": "0964",
+      "nickname": "キカイダーAkyo",
+      "avatarName": "kikaidaakyo",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Role・Status,Role・Status/Hero,Skill・Trait,Skill・Trait/Transformation,Color,Color/Red Tones,Color/Blue Tones,Machine,Parody,Parody/Kikaider",
+      "comment": "脳が機械でできてるの！？",
+      "author": "kuguro",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_fb011d8c-c29e-4d8e-8f97-05e74fe74562",
+      "urlUpdatedAt": "2026-12-25T14:40:52.285Z"
     }
   ]
 }
