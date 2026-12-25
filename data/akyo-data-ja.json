@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-25T14:50:28.583Z",
-  "count": 1108,
+  "updatedAt": "2026-12-25T15:34:20.901Z",
+  "count": 1109,
   "data": [
     {
       "id": "0001",
@@ -12995,6 +12995,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_01e7d5ff-414c-4ffc-8bdb-4efa29b570da",
       "urlUpdatedAt": "2026-12-25T14:50:28.523Z"
+    },
+    {
+      "id": "2125",
+      "entryType": "avatar",
+      "displaySerial": "0966",
+      "nickname": "襟巻Akyo",
+      "avatarName": "襟巻Akyo",
+      "category": "対応機種,対応機種/PC,対応機種/Quest(Android),チョコミント類,色,色/緑色系,色/青色系,器官,器官/腕,ファッション・装備,ファッション・装備/スカーフ,道具・文房具・生活用品",
+      "comment": "パンの袋についてるあれじゃない？",
+      "author": "ばるたる",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_5ad7ef3d-3a6c-4411-b512-ec79c08e163d",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_5ad7ef3d-3a6c-4411-b512-ec79c08e163d",
+      "urlUpdatedAt": "2026-12-25T15:34:20.859Z"
     }
   ]
 }
