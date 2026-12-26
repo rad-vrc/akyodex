@@ -5,6 +5,8 @@
  * These functions centralize GitHub API logic to follow DRY principles.
  */
 
+import { createHash } from 'node:crypto';
+
 export interface GitHubConfig {
   token: string;
   owner: string;
@@ -45,6 +47,11 @@ function getGitHubConfig(): GitHubConfig {
 /**
  * Fetch file content from GitHub repository
  *
+ * Reads the raw media type: the default JSON one returns an empty `content` for files over
+ * 1 MB, which the Japanese CSV will outgrow. The raw body carries no SHA, so the blob SHA is
+ * computed the way git does.
+ * https://docs.github.com/en/rest/repos/contents#get-repository-content
+ *
  * @param filePath - Path to file in repository (e.g., 'data/akyo-data-ja.csv')
  * @param config - GitHub configuration (optional, uses environment variables by default)
  * @param timeoutMs - Request timeout in milliseconds (default: 30000)
@@ -68,7 +75,7 @@ export async function fetchFileFromGitHub(
     const response = await fetch(url, {
       headers: {
         Authorization: `token ${githubConfig.token}`,
-        Accept: 'application/vnd.github.v3+json',
+        Accept: 'application/vnd.github.raw+json',
         'User-Agent': 'Akyodex-App',
       },
       signal: controller.signal,
@@ -81,10 +88,10 @@ export async function fetchFileFromGitHub(
       throw new Error(`GitHub API error: ${response.status} ${body}`);
     }
 
-    const data = (await response.json()) as { content: string; sha: string };
+    const bytes = Buffer.from(await response.arrayBuffer());
     return {
-      content: Buffer.from(data.content, 'base64').toString('utf-8'),
-      sha: data.sha,
+      content: bytes.toString('utf-8'),
+      sha: createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),
     };
   } catch (error) {
     clearTimeout(timeoutId);
