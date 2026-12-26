@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-26T08:12:36.287Z",
-  "count": 1115,
+  "updatedAt": "2026-12-26T08:21:33.600Z",
+  "count": 1116,
   "data": [
     {
       "id": "0001",
@@ -13776,6 +13776,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_4f14f9ab-9ea7-43ff-b9ef-a456d88a9900",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_4f14f9ab-9ea7-43ff-b9ef-a456d88a9900",
       "urlUpdatedAt": "2026-12-26T08:10:49.939Z"
+    },
+    {
+      "id": "2132",
+      "entryType": "avatar",
+      "displaySerial": "0973",
+      "nickname": "ていkyo",
+      "avatarName": "Teikyo",
+      "category": "지원 기기,지원 기기/PC,선물,기믹・특수,기믹・특수/셰이더,초코민트류,색상,색상/초록색 계열,색상/파란색 계열",
+      "comment": "フレンドのみんなにAkyoをお届け！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_2d93237d-39b4-46cb-98ed-d3d8d4e077ec",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2d93237d-39b4-46cb-98ed-d3d8d4e077ec",
+      "urlUpdatedAt": "2026-12-26T08:21:33.424Z"
     }
   ]
 }
