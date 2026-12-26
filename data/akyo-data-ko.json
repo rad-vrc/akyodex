@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-26T01:13:43.580Z",
-  "count": 1109,
+  "updatedAt": "2026-12-26T01:55:12.264Z",
+  "count": 1110,
   "data": [
     {
       "id": "0001",
@@ -13698,6 +13698,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_5ad7ef3d-3a6c-4411-b512-ec79c08e163d",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_5ad7ef3d-3a6c-4411-b512-ec79c08e163d",
       "urlUpdatedAt": "2026-12-25T15:34:20.859Z"
+    },
+    {
+      "id": "2126",
+      "entryType": "avatar",
+      "displaySerial": "0967",
+      "nickname": "ナンAkyo",
+      "avatarName": "ナンAkyo",
+      "category": "지원 기기,지원 기기/PC,식음료,식음료/음식,식음료/음식/빵,식음료/음식/요리,식음료/음식/쌀・떡,체격・형태・촉감,체격・형태・촉감/종잇장처럼 얇은,체격・형태・촉감/부드러운,색상,색상/갈색 계열,나라,나라/인도",
+      "comment": "カレーのつけ方に個性が出るよね！",
+      "author": "スコリア",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
+      "urlUpdatedAt": "2026-12-26T01:55:12.121Z"
     }
   ]
 }
