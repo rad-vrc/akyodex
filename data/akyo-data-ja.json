@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-26T01:55:12.182Z",
-  "count": 1110,
+  "updatedAt": "2026-12-26T07:27:53.138Z",
+  "count": 1111,
   "data": [
     {
       "id": "0001",
@@ -13021,6 +13021,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
       "urlUpdatedAt": "2026-12-26T01:55:12.121Z"
+    },
+    {
+      "id": "2127",
+      "entryType": "avatar",
+      "displaySerial": "0968",
+      "nickname": "もうプランCしかなくなっちゃったAkyo",
+      "avatarName": "もうプランCしか無くなっちゃったよ․․",
+      "category": "対応機種,対応機種/PC,ギミック・特殊,ギミック・特殊/シェーダー,チョコミント類,色,色/緑色系,色/青色系",
+      "comment": "AKYO粒子がいっぱい！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
+      "urlUpdatedAt": "2026-12-26T07:27:53.060Z"
     }
   ]
 }

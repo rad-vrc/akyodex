@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-26T01:55:12.223Z",
-  "count": 1110,
+  "updatedAt": "2026-12-26T07:27:53.188Z",
+  "count": 1111,
   "data": [
     {
       "id": "0001",
@@ -13021,6 +13021,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_092d69c8-9c3d-4261-9663-d04b091a45f9",
       "urlUpdatedAt": "2026-12-26T01:55:12.121Z"
+    },
+    {
+      "id": "2127",
+      "entryType": "avatar",
+      "displaySerial": "0968",
+      "nickname": "もうプランCしかなくなっちゃったAkyo",
+      "avatarName": "もうプランCしか無くなっちゃったよ․․",
+      "category": "Supported Platform,Supported Platform/PC,Gimmick・Special,Gimmick・Special/Shader,Mint Chocolate,Color,Color/Green Tones,Color/Blue Tones",
+      "comment": "AKYO粒子がいっぱい！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
+      "urlUpdatedAt": "2026-12-26T07:27:53.060Z"
     }
   ]
 }
