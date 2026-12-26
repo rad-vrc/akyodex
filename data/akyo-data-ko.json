@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-26T07:55:20.228Z",
-  "count": 1113,
+  "updatedAt": "2026-12-26T08:06:08.449Z",
+  "count": 1114,
   "data": [
     {
       "id": "0001",
@@ -13750,6 +13750,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
       "urlUpdatedAt": "2026-12-26T07:55:20.102Z"
+    },
+    {
+      "id": "2130",
+      "entryType": "avatar",
+      "displaySerial": "0971",
+      "nickname": "アトムAkyo",
+      "avatarName": "アトム卿",
+      "category": "지원 기기,지원 기기/PC,기믹・특수,기믹・특수/셰이더,색상,색상/빨간색 계열,색상/파란색 계열,색상/초록색 계열,에너지",
+      "comment": "原子でできたAkyoだね！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
+      "urlUpdatedAt": "2026-12-26T08:06:08.178Z"
     }
   ]
 }

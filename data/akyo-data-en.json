@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-26T07:55:20.192Z",
-  "count": 1113,
+  "updatedAt": "2026-12-26T08:06:08.326Z",
+  "count": 1114,
   "data": [
     {
       "id": "0001",
@@ -13060,6 +13060,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
       "urlUpdatedAt": "2026-12-26T07:55:20.102Z"
+    },
+    {
+      "id": "2130",
+      "entryType": "avatar",
+      "displaySerial": "0971",
+      "nickname": "アトムAkyo",
+      "avatarName": "アトム卿",
+      "category": "Supported Platform,Supported Platform/PC,Gimmick・Special,Gimmick・Special/Shader,Color,Color/Red Tones,Color/Blue Tones,Color/Green Tones,Energy",
+      "comment": "原子でできたAkyoだね！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
+      "urlUpdatedAt": "2026-12-26T08:06:08.178Z"
     }
   ]
 }
