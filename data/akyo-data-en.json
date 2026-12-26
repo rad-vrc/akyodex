@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-26T08:06:08.326Z",
-  "count": 1114,
+  "updatedAt": "2026-12-26T08:10:50.024Z",
+  "count": 1115,
   "data": [
     {
       "id": "0001",
@@ -13073,6 +13073,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_bda1d5bd-ae57-4afb-a447-a7cb5fafa966",
       "urlUpdatedAt": "2026-12-26T08:06:08.178Z"
+    },
+    {
+      "id": "2131",
+      "entryType": "avatar",
+      "displaySerial": "0972",
+      "nickname": "超電導パスタAkyo",
+      "avatarName": "超電導パスタ？",
+      "category": "Supported Platform,Supported Platform/PC,Energy,Energy/Electricity,Color,Color/Achromatic Colors,Gimmick・Special,Gimmick・Special/Shader,Mint Chocolate",
+      "comment": "静電気に注意！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_4f14f9ab-9ea7-43ff-b9ef-a456d88a9900",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_4f14f9ab-9ea7-43ff-b9ef-a456d88a9900",
+      "urlUpdatedAt": "2026-12-26T08:10:49.939Z"
     }
   ]
 }
