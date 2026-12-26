@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-26T07:32:50.453Z",
-  "count": 1111,
+  "updatedAt": "2026-12-26T07:44:47.622Z",
+  "count": 1112,
   "data": [
     {
       "id": "0001",
@@ -13034,6 +13034,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_cf5557f1-09ab-4bd0-9344-6f2d5b041d9e",
       "urlUpdatedAt": "2026-12-26T07:27:53.060Z"
+    },
+    {
+      "id": "2128",
+      "entryType": "avatar",
+      "displaySerial": "0969",
+      "nickname": "それもそうかAkyo",
+      "avatarName": "まあそれもそうか․․",
+      "category": "対応機種,対応機種/PC,ギミック・特殊,ギミック・特殊/分身,ギミック・特殊/シェーダー,チョコミント類,色,色/緑色系,色/青色系",
+      "comment": "やっぱりそうだったの！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
+      "urlUpdatedAt": "2026-12-26T07:44:47.578Z"
     }
   ]
 }
