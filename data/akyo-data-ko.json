@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-26T08:21:33.600Z",
-  "count": 1116,
+  "updatedAt": "2026-12-26T08:24:34.559Z",
+  "count": 1117,
   "data": [
     {
       "id": "0001",
@@ -13789,6 +13789,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_2d93237d-39b4-46cb-98ed-d3d8d4e077ec",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_2d93237d-39b4-46cb-98ed-d3d8d4e077ec",
       "urlUpdatedAt": "2026-12-26T08:21:33.424Z"
+    },
+    {
+      "id": "2133",
+      "entryType": "avatar",
+      "displaySerial": "0974",
+      "nickname": "原因究明と再発防止の徹底を求めるAkyo",
+      "avatarName": "原因究明と再発防止の徹底を！",
+      "category": "지원 기기,지원 기기/PC,초코민트류,색상,색상/검은색 계열,색상/무채색 계열,기믹・특수,기믹・특수/셰이더,체격・형태・촉감,체격・형태・촉감/부드러운,체격・형태・촉감/끈적끈적",
+      "comment": "手に吸着するAkyo！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_972db952-2a1a-41bd-9d98-560bb08f8ce7",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_972db952-2a1a-41bd-9d98-560bb08f8ce7",
+      "urlUpdatedAt": "2026-12-26T08:24:34.421Z"
     }
   ]
 }
