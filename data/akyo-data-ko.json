@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-26T07:44:47.686Z",
-  "count": 1112,
+  "updatedAt": "2026-12-26T07:55:20.228Z",
+  "count": 1113,
   "data": [
     {
       "id": "0001",
@@ -13737,6 +13737,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
       "urlUpdatedAt": "2026-12-26T07:44:47.578Z"
+    },
+    {
+      "id": "2129",
+      "entryType": "avatar",
+      "displaySerial": "0970",
+      "nickname": "ハエAkyo",
+      "avatarName": "はえー、すごいね",
+      "category": "지원 기기,지원 기기/PC,초코민트류,색상,색상/검은색 계열,색상/무채색 계열,동물,동물/벌레,기믹・특수,기믹・특수/셰이더",
+      "comment": "よく見たらハエでできてる！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
+      "urlUpdatedAt": "2026-12-26T07:55:20.102Z"
     }
   ]
 }

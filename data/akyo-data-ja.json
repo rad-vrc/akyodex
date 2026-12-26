@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-26T07:44:47.622Z",
-  "count": 1112,
+  "updatedAt": "2026-12-26T07:55:20.155Z",
+  "count": 1113,
   "data": [
     {
       "id": "0001",
@@ -13047,6 +13047,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_7503dbc7-d8d3-44c9-b130-0c6b3f187861",
       "urlUpdatedAt": "2026-12-26T07:44:47.578Z"
+    },
+    {
+      "id": "2129",
+      "entryType": "avatar",
+      "displaySerial": "0970",
+      "nickname": "ハエAkyo",
+      "avatarName": "はえー、すごいね",
+      "category": "対応機種,対応機種/PC,チョコミント類,色,色/黒色系,色/無彩色系,動物,動物/虫,ギミック・特殊,ギミック・特殊/シェーダー",
+      "comment": "よく見たらハエでできてる！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_0060854e-87e2-40c6-8661-1b057bf8b0ce",
+      "urlUpdatedAt": "2026-12-26T07:55:20.102Z"
     }
   ]
 }
