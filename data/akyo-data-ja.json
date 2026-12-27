@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-26T13:28:08.362Z",
-  "count": 1117,
+  "updatedAt": "2026-12-27T10:36:00.468Z",
+  "count": 1118,
   "data": [
     {
       "id": "0001",
@@ -13112,6 +13112,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_972db952-2a1a-41bd-9d98-560bb08f8ce7",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_972db952-2a1a-41bd-9d98-560bb08f8ce7",
       "urlUpdatedAt": "2026-12-26T08:24:34.421Z"
+    },
+    {
+      "id": "2134",
+      "entryType": "world",
+      "displaySerial": "0144",
+      "nickname": "ワールドライブラリー ～あきょたび～",
+      "avatarName": "ワールドライブラリー ～あきょたび～",
+      "category": "ワールド,対応機種,対応機種/PC,対応機種/Quest(Android),対応機種/iOS",
+      "comment": "",
+      "author": "yuwa1027",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
+      "urlUpdatedAt": "2026-12-27T10:36:00.409Z"
     }
   ]
 }
