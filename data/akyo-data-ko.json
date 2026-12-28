@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-27T10:36:00.725Z",
+  "updatedAt": "2026-12-28T18:51:55.429Z",
   "count": 1118,
   "data": [
     {
@@ -5300,13 +5300,15 @@
       "id": "0429",
       "entryType": "avatar",
       "displaySerial": "0429",
-      "nickname": "야자 Akyo",
+      "nickname": "ヤシの木Akyo",
       "avatarName": "akyo_ヤシの木",
-      "category": "자연,자연/식물,지원 기기,지원 기기/PC,자연/식물/열매,계절,계절/여름,색상,색상/갈색 계열",
+      "category": "자연,자연/식물,지원 기기,지원 기기/PC,자연/식물/열매,계절,계절/여름,색상,색상/갈색 계열,Booth",
       "comment": "나무 시리즈 3번째",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554284",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0430",
@@ -12036,12 +12038,13 @@
       "displaySerial": "0870",
       "nickname": "メープルAkyo",
       "avatarName": "akyo_メープル",
-      "category": "지원 기기,지원 기기/PC,계절,계절/가을,자연,자연/식물,기믹・특수,기믹・특수/파티클,관계,관계/혈연,색상,색상/빨간색 계열,색상/갈색 계열",
+      "category": "지원 기기,지원 기기/PC,계절,계절/가을,자연,자연/식물,기믹・특수,기믹・특수/파티클,관계,관계/혈연,색상,색상/빨간색 계열,색상/갈색 계열,Booth",
       "comment": "【ささのきの手記】\n秋になると木々の葉が鮮やかに色づき、様々な生き物を魅了するakyo。さくらakyoの親戚でもある",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
-      "urlUpdatedAt": "2026-09-22T17:49:56.491Z"
+      "boothUrl": "https://sasanoki.booth.pm/items/9554266",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0984",

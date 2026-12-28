@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-27T10:36:00.468Z",
+  "updatedAt": "2026-12-28T18:51:55.360Z",
   "count": 1118,
   "data": [
     {
@@ -4909,13 +4909,16 @@
     {
       "id": "0429",
       "entryType": "avatar",
-      "nickname": "ヤシAkyo",
+      "displaySerial": "0429",
+      "nickname": "ヤシの木Akyo",
       "avatarName": "akyo_ヤシの木",
-      "category": "自然,自然/植物,対応機種,対応機種/PC,自然/植物/木の実,季節,季節/夏,色,色/茶色系",
+      "category": "自然,自然/植物,対応機種,対応機種/PC,自然/植物/木の実,季節,季節/夏,色,色/茶色系,Booth",
       "comment": "木シリーズ3体目",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554284",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0430",
@@ -11346,12 +11349,13 @@
       "displaySerial": "0870",
       "nickname": "メープルAkyo",
       "avatarName": "akyo_メープル",
-      "category": "対応機種,対応機種/PC,季節,季節/秋,自然,自然/植物,ギミック・特殊,ギミック・特殊/パーティクル,関係性,関係性/血縁,色,色/赤色系,色/茶色系",
+      "category": "対応機種,対応機種/PC,季節,季節/秋,自然,自然/植物,ギミック・特殊,ギミック・特殊/パーティクル,関係性,関係性/血縁,色,色/赤色系,色/茶色系,Booth",
       "comment": "【ささのきの手記】\n秋になると木々の葉が鮮やかに色づき、様々な生き物を魅了するakyo。さくらakyoの親戚でもある",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
-      "urlUpdatedAt": "2026-09-22T17:49:56.491Z"
+      "boothUrl": "https://sasanoki.booth.pm/items/9554266",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0984",

@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-27T10:36:00.602Z",
+  "updatedAt": "2026-12-28T18:51:55.397Z",
   "count": 1118,
   "data": [
     {
@@ -4909,13 +4909,16 @@
     {
       "id": "0429",
       "entryType": "avatar",
+      "displaySerial": "0429",
       "nickname": "Palm Tree Akyo",
       "avatarName": "akyo_ヤシの木",
-      "category": "Nature,Nature/Plant,Supported Platform,Supported Platform/PC,Nature/Plant/Nuts,Season,Season/Summer,Color,Color/Brown Tones",
+      "category": "Nature,Nature/Plant,Supported Platform,Supported Platform/PC,Nature/Plant/Nuts,Season,Season/Summer,Color,Color/Brown Tones,Booth",
       "comment": "Third in the Wood Series",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d87850c0-4479-4e88-be6f-7548e575867b",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554284",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0430",
@@ -11346,12 +11349,13 @@
       "displaySerial": "0870",
       "nickname": "メープルAkyo",
       "avatarName": "akyo_メープル",
-      "category": "Supported Platform,Supported Platform/PC,Season,Season/Autumn,Nature,Nature/Plant,Gimmick・Special,Gimmick・Special/Particle,Relationship,Relationship/Blood Relation,Color,Color/Red Tones,Color/Brown Tones",
+      "category": "Supported Platform,Supported Platform/PC,Season,Season/Autumn,Nature,Nature/Plant,Gimmick・Special,Gimmick・Special/Particle,Relationship,Relationship/Blood Relation,Color,Color/Red Tones,Color/Brown Tones,Booth",
       "comment": "【ささのきの手記】\n秋になると木々の葉が鮮やかに色づき、様々な生き物を魅了するakyo。さくらakyoの親戚でもある",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_55d17244-7a53-4ee3-bd35-e2335125d688",
-      "urlUpdatedAt": "2026-09-22T17:49:56.491Z"
+      "boothUrl": "https://sasanoki.booth.pm/items/9554266",
+      "urlUpdatedAt": "2026-12-28T18:51:55.301Z"
     },
     {
       "id": "0984",
