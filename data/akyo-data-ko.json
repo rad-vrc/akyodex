@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-29T16:39:05.906Z",
-  "count": 1121,
+  "updatedAt": "2026-12-29T16:42:25.336Z",
+  "count": 1122,
   "data": [
     {
       "id": "0001",
@@ -13857,6 +13857,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_bed0825a-c515-48f0-9800-3d92307446bd",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_bed0825a-c515-48f0-9800-3d92307446bd",
       "urlUpdatedAt": "2026-12-29T16:39:05.767Z"
+    },
+    {
+      "id": "2138",
+      "entryType": "avatar",
+      "displaySerial": "0978",
+      "nickname": "なんだよこの状kyo",
+      "avatarName": "Ahh․․なんだよこの状KYO․․",
+      "category": "지원 기기,지원 기기/PC,초코민트류,색상,색상/초록색 계열,색상/파란색 계열,기믹・특수,기믹・특수/셰이더,예술,예술/음악・악기",
+      "comment": "近づいた人にアコーディオンを持たせるAkyo！？どういうこと！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_36ebf351-c0a7-4785-b11b-72997cb8c61b",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_36ebf351-c0a7-4785-b11b-72997cb8c61b",
+      "urlUpdatedAt": "2026-12-29T16:42:25.175Z"
     }
   ]
 }
