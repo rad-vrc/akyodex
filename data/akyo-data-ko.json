@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-29T16:31:58.559Z",
-  "count": 1120,
+  "updatedAt": "2026-12-29T16:39:05.906Z",
+  "count": 1121,
   "data": [
     {
       "id": "0001",
@@ -13844,6 +13844,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_d16a4db5-d4b6-430f-adc2-786cca3a320c",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_d16a4db5-d4b6-430f-adc2-786cca3a320c",
       "urlUpdatedAt": "2026-12-29T16:31:58.417Z"
+    },
+    {
+      "id": "2137",
+      "entryType": "avatar",
+      "displaySerial": "0977",
+      "nickname": "だって誘電体ミラー高いんだもんAkyo",
+      "avatarName": "だって誘電体ミラー高いんだもん․․",
+      "category": "지원 기기,지원 기기/PC,패러디,패러디/VRChat,기믹・특수,기믹・특수/셰이더,기믹・특수/투명・반투명",
+      "comment": "JapanStreetにあるかたやまレーザーを近づいた人にプレイさせるAkyoってこと！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_bed0825a-c515-48f0-9800-3d92307446bd",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_bed0825a-c515-48f0-9800-3d92307446bd",
+      "urlUpdatedAt": "2026-12-29T16:39:05.767Z"
     }
   ]
 }
