@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-29T16:15:10.382Z",
-  "count": 1119,
+  "updatedAt": "2026-12-29T16:31:58.478Z",
+  "count": 1120,
   "data": [
     {
       "id": "0001",
@@ -13142,6 +13142,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
       "urlUpdatedAt": "2026-12-29T16:15:10.301Z"
+    },
+    {
+      "id": "2136",
+      "entryType": "avatar",
+      "displaySerial": "0976",
+      "nickname": "強制やぁAkyo",
+      "avatarName": "やぁ?",
+      "category": "対応機種,対応機種/PC,チョコミント類,色,色/緑色系,色/青色系,ギミック・特殊,ギミック・特殊/シェーダー,ギミック・特殊/メッセージ",
+      "comment": "あ、挨拶が勝手に！？",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_d16a4db5-d4b6-430f-adc2-786cca3a320c",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_d16a4db5-d4b6-430f-adc2-786cca3a320c",
+      "urlUpdatedAt": "2026-12-29T16:31:58.417Z"
     }
   ]
 }
