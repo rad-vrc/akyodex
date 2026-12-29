@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-29T16:46:02.017Z",
+  "updatedAt": "2026-12-29T16:49:32.882Z",
   "count": 1123,
   "data": [
     {
@@ -6015,13 +6015,16 @@
     {
       "id": "0527",
       "entryType": "avatar",
+      "displaySerial": "0527",
       "nickname": "カフェどらごんAkyo",
       "avatarName": "akyo どらごんcefe",
-      "category": "架空の存在,技能・特性,技能・特性/ひこう,架空の存在/りゅう・ドラゴン,身分・役割,対応機種,対応機種/PC,対応機種/Quest(Android),器官,器官/翼,器官/角,器官/しっぽ,身分・役割/サービス業従事者,ファッション・装備,器官/腕,ファッション・装備/制服・スーツ",
+      "category": "架空の存在,技能・特性,技能・特性/ひこう,架空の存在/りゅう・ドラゴン,身分・役割,対応機種,対応機種/PC,対応機種/Quest(Android),器官,器官/翼,器官/角,器官/しっぽ,身分・役割/サービス業従事者,ファッション・装備,器官/腕,ファッション・装備/制服・スーツ,Booth",
       "comment": "",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554500",
+      "urlUpdatedAt": "2026-12-29T16:49:32.806Z"
     },
     {
       "id": "0528",

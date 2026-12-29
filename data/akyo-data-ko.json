@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-29T16:46:02.075Z",
+  "updatedAt": "2026-12-29T16:49:32.985Z",
   "count": 1123,
   "data": [
     {
@@ -6503,11 +6503,13 @@
       "displaySerial": "0527",
       "nickname": "카페 드래곤 Akyo",
       "avatarName": "akyo どらごんcefe",
-      "category": "가상의 존재,기능・특성,기능・특성/비행,가상의 존재/용・드래곤,신분・역할,지원 기기,지원 기기/PC,지원 기기/Quest(Android),기관,기관/날개,기관/뿔,기관/꼬리,신분・역할/서비스업 종사자,패션・장비,기관/팔,패션・장비/제복・정장",
+      "category": "가상의 존재,기능・특성,기능・특성/비행,가상의 존재/용・드래곤,신분・역할,지원 기기,지원 기기/PC,지원 기기/Quest(Android),기관,기관/날개,기관/뿔,기관/꼬리,신분・역할/서비스업 종사자,패션・장비,기관/팔,패션・장비/제복・정장,Booth",
       "comment": "",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554500",
+      "urlUpdatedAt": "2026-12-29T16:49:32.806Z"
     },
     {
       "id": "0528",

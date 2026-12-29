@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-29T16:46:02.046Z",
+  "updatedAt": "2026-12-29T16:49:32.933Z",
   "count": 1123,
   "data": [
     {
@@ -6015,13 +6015,16 @@
     {
       "id": "0527",
       "entryType": "avatar",
+      "displaySerial": "0527",
       "nickname": "Cafe Dragon Akyo",
       "avatarName": "akyo どらごんcefe",
-      "category": "Fictional Being,Skill・Trait,Skill・Trait/Flying,Fictional Being/Dragon,Role・Status,Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Body Part,Body Part/Wing,Body Part/Horn,Body Part/Tail,Role・Status/Service Worker,Fashion・Equipment,Body Part/Arm,Fashion・Equipment/Uniform・Suit",
+      "category": "Fictional Being,Skill・Trait,Skill・Trait/Flying,Fictional Being/Dragon,Role・Status,Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Body Part,Body Part/Wing,Body Part/Horn,Body Part/Tail,Role・Status/Service Worker,Fashion・Equipment,Body Part/Arm,Fashion・Equipment/Uniform・Suit,Booth",
       "comment": "",
       "author": "ささのき",
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
-      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5"
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_2a1f578c-cfb6-49bb-8833-aec0969cd2a5",
+      "boothUrl": "https://sasanoki.booth.pm/items/9554500",
+      "urlUpdatedAt": "2026-12-29T16:49:32.806Z"
     },
     {
       "id": "0528",
