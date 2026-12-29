@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-28T18:53:10.081Z",
-  "count": 1118,
+  "updatedAt": "2026-12-29T16:15:10.443Z",
+  "count": 1119,
   "data": [
     {
       "id": "0001",
@@ -13129,6 +13129,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
       "avatarUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
       "urlUpdatedAt": "2026-12-27T10:36:00.409Z"
+    },
+    {
+      "id": "2135",
+      "entryType": "avatar",
+      "displaySerial": "0975",
+      "nickname": "インクAkyo",
+      "avatarName": "Akyo_INK",
+      "category": "Supported Platform,Supported Platform/PC,Supported Platform/Quest(Android),Color,Color/Black Tones,Color/Achromatic Colors,Mint Chocolate,Physique・Shape・Texture,Physique・Shape・Texture/Soft,Event・Culture,Event・Culture/VRChat,Fashion・Equipment,Fashion・Equipment/Roleplay",
+      "comment": "みんなでインクパーティ！",
+      "author": "＃Mute＃",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
+      "urlUpdatedAt": "2026-12-29T16:15:10.301Z"
     }
   ]
 }

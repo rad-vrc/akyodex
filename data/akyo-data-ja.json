@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-28T18:53:10.029Z",
-  "count": 1118,
+  "updatedAt": "2026-12-29T16:15:10.382Z",
+  "count": 1119,
   "data": [
     {
       "id": "0001",
@@ -13129,6 +13129,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
       "avatarUrl": "https://vrchat.com/home/world/wrld_2dcef32d-343d-4673-8f5c-d84d8bd2b293",
       "urlUpdatedAt": "2026-12-27T10:36:00.409Z"
+    },
+    {
+      "id": "2135",
+      "entryType": "avatar",
+      "displaySerial": "0975",
+      "nickname": "インクAkyo",
+      "avatarName": "Akyo_INK",
+      "category": "対応機種,対応機種/PC,対応機種/Quest(Android),色,色/黒色系,色/無彩色系,チョコミント類,体格・形状・触り心地,体格・形状・触り心地/柔らかい,行事・文化,行事・文化/VRChat,ファッション・装備,ファッション・装備/なりきり・仮装",
+      "comment": "みんなでインクパーティ！",
+      "author": "＃Mute＃",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_64414511-9903-40bf-97ac-b56ce81d70d0",
+      "urlUpdatedAt": "2026-12-29T16:15:10.301Z"
     }
   ]
 }
