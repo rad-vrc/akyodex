@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-29T16:42:25.336Z",
-  "count": 1122,
+  "updatedAt": "2026-12-29T16:46:02.075Z",
+  "count": 1123,
   "data": [
     {
       "id": "0001",
@@ -13870,6 +13870,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_36ebf351-c0a7-4785-b11b-72997cb8c61b",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_36ebf351-c0a7-4785-b11b-72997cb8c61b",
       "urlUpdatedAt": "2026-12-29T16:42:25.175Z"
+    },
+    {
+      "id": "2139",
+      "entryType": "avatar",
+      "displaySerial": "0979",
+      "nickname": "コンタクトデバッグAkyo",
+      "avatarName": "仕方ないな、代わりにコンタクトをとってやるよ",
+      "category": "지원 기기,지원 기기/PC,초코민트류,색상,색상/초록색 계열,색상/파란색 계열,기믹・특수,기믹・특수/셰이더,기능・특성,기능・특성/명석한 두뇌",
+      "comment": "Akyoには全部お見通しだよ！",
+      "author": "NEET ENGINEER",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
+      "urlUpdatedAt": "2026-12-29T16:46:01.974Z"
     }
   ]
 }
