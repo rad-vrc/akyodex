@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-30T17:42:35.470Z",
-  "count": 1124,
+  "updatedAt": "2026-12-30T17:46:19.379Z",
+  "count": 1125,
   "data": [
     {
       "id": "0001",
@@ -13898,6 +13898,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
       "urlUpdatedAt": "2026-12-30T17:42:35.301Z"
+    },
+    {
+      "id": "2141",
+      "entryType": "avatar",
+      "displaySerial": "0981",
+      "nickname": "みなもとAkyo",
+      "avatarName": "minamoto_Akyo",
+      "category": "지원 기기,지원 기기/PC,지원 기기/Quest(Android),색상,색상/컬러풀・무지개,초코민트류,수수께끼의 존재",
+      "comment": "何の名称だろう？",
+      "author": "雨音さかな",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_1d3ba2b9-2df4-4cbd-a3e5-86de1b8d52f2",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_1d3ba2b9-2df4-4cbd-a3e5-86de1b8d52f2",
+      "urlUpdatedAt": "2026-12-30T17:46:19.200Z"
     }
   ]
 }
