@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-29T17:05:41.220Z",
-  "count": 1123,
+  "updatedAt": "2026-12-30T17:42:35.421Z",
+  "count": 1124,
   "data": [
     {
       "id": "0001",
@@ -13197,6 +13197,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
       "urlUpdatedAt": "2026-12-29T16:46:01.974Z"
+    },
+    {
+      "id": "2140",
+      "entryType": "avatar",
+      "displaySerial": "0980",
+      "nickname": "VRCに戻れAkyo",
+      "avatarName": "VRCに戻れ",
+      "category": "Supported Platform,Supported Platform/PC,Mint Chocolate,Color,Color/Green Tones,Color/Blue Tones,Event・Culture,Event・Culture/VRChat,Gimmick・Special,Gimmick・Special/Message",
+      "comment": "迷子になっちゃう前に！",
+      "author": "雨音さかな",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
+      "urlUpdatedAt": "2026-12-30T17:42:35.301Z"
     }
   ]
 }

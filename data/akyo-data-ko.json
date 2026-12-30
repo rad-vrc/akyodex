@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ko",
-  "updatedAt": "2026-12-29T17:05:41.342Z",
-  "count": 1123,
+  "updatedAt": "2026-12-30T17:42:35.470Z",
+  "count": 1124,
   "data": [
     {
       "id": "0001",
@@ -13885,6 +13885,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_fa7403a1-63b2-4265-a3fe-9cb393a56ccb",
       "urlUpdatedAt": "2026-12-29T16:46:01.974Z"
+    },
+    {
+      "id": "2140",
+      "entryType": "avatar",
+      "displaySerial": "0980",
+      "nickname": "VRCに戻れAkyo",
+      "avatarName": "VRCに戻れ",
+      "category": "지원 기기,지원 기기/PC,초코민트류,색상,색상/초록색 계열,색상/파란색 계열,행사・문화,행사・문화/VRChat,기믹・특수,기믹・특수/메시지",
+      "comment": "迷子になっちゃう前に！",
+      "author": "雨音さかな",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_f424f728-00eb-48fe-92ec-4e2bfacf1b7b",
+      "urlUpdatedAt": "2026-12-30T17:42:35.301Z"
     }
   ]
 }
