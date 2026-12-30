@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-30T17:46:19.328Z",
-  "count": 1125,
+  "updatedAt": "2026-12-30T17:50:45.112Z",
+  "count": 1126,
   "data": [
     {
       "id": "0001",
@@ -13223,6 +13223,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_1d3ba2b9-2df4-4cbd-a3e5-86de1b8d52f2",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_1d3ba2b9-2df4-4cbd-a3e5-86de1b8d52f2",
       "urlUpdatedAt": "2026-12-30T17:46:19.200Z"
+    },
+    {
+      "id": "2142",
+      "entryType": "avatar",
+      "displaySerial": "0982",
+      "nickname": "燃えかすAkyo",
+      "avatarName": "cinder",
+      "category": "Supported Platform,Supported Platform/PC,Mysterious Being,Color,Color/Black Tones,Color/Achromatic Colors,Color/Green Tones,Gimmick・Special,Gimmick・Special/Glow,Body Part,Body Part/Horn",
+      "comment": "何がどうなってこんな状態に・・・",
+      "author": "ᴡaffle",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_900953d1-d7f3-412d-ae2b-84f84f1ab396",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_900953d1-d7f3-412d-ae2b-84f84f1ab396",
+      "urlUpdatedAt": "2026-12-30T17:50:44.973Z"
     }
   ]
 }
