@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-30T17:50:45.057Z",
-  "count": 1126,
+  "updatedAt": "2026-12-31T11:45:20.775Z",
+  "count": 1127,
   "data": [
     {
       "id": "0001",
@@ -13236,6 +13236,19 @@
       "sourceUrl": "https://vrchat.com/home/avatar/avtr_900953d1-d7f3-412d-ae2b-84f84f1ab396",
       "avatarUrl": "https://vrchat.com/home/avatar/avtr_900953d1-d7f3-412d-ae2b-84f84f1ab396",
       "urlUpdatedAt": "2026-12-30T17:50:44.973Z"
+    },
+    {
+      "id": "2143",
+      "entryType": "world",
+      "displaySerial": "0145",
+      "nickname": "Home_01",
+      "avatarName": "Home_01",
+      "category": "ワールド,対応機種,対応機種/PC",
+      "comment": "",
+      "author": "maruniwa",
+      "sourceUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
+      "avatarUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
+      "urlUpdatedAt": "2026-12-31T11:45:20.695Z"
     }
   ]
 }
