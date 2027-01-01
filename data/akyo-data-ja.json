@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "ja",
-  "updatedAt": "2026-12-31T11:45:20.775Z",
-  "count": 1127,
+  "updatedAt": "2027-01-01T08:09:48.654Z",
+  "count": 1128,
   "data": [
     {
       "id": "0001",
@@ -13249,6 +13249,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
       "avatarUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
       "urlUpdatedAt": "2026-12-31T11:45:20.695Z"
+    },
+    {
+      "id": "2144",
+      "entryType": "avatar",
+      "displaySerial": "0983",
+      "nickname": "マテリアルAkyo",
+      "avatarName": "Akyo Materials",
+      "category": "対応機種,対応機種/PC,ギミック・特殊,ギミック・特殊/色変え,チョコミント類,ギミック・特殊/透明・半透明,レア,色,色/カラフル・虹色系",
+      "comment": "いろんなAkyoが入ってる！",
+      "author": "Smug Kitty",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_4d68e0ab-8f23-487e-91bd-c319036869f3",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_4d68e0ab-8f23-487e-91bd-c319036869f3",
+      "urlUpdatedAt": "2027-01-01T08:09:48.605Z"
     }
   ]
 }

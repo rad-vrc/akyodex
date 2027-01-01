@@ -1,8 +1,8 @@
 {
   "version": "1.0",
   "language": "en",
-  "updatedAt": "2026-12-31T11:45:20.828Z",
-  "count": 1127,
+  "updatedAt": "2027-01-01T08:09:48.684Z",
+  "count": 1128,
   "data": [
     {
       "id": "0001",
@@ -13249,6 +13249,19 @@
       "sourceUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
       "avatarUrl": "https://vrchat.com/home/world/wrld_225346d6-110b-487e-8597-a00020bdcbe9",
       "urlUpdatedAt": "2026-12-31T11:45:20.695Z"
+    },
+    {
+      "id": "2144",
+      "entryType": "avatar",
+      "displaySerial": "0983",
+      "nickname": "マテリアルAkyo",
+      "avatarName": "Akyo Materials",
+      "category": "Supported Platform,Supported Platform/PC,Gimmick・Special,Gimmick・Special/Color Change,Mint Chocolate,Gimmick・Special/Transparent・Translucent,Rare,Color,Color/Colorful・Rainbow",
+      "comment": "いろんなAkyoが入ってる！",
+      "author": "Smug Kitty",
+      "sourceUrl": "https://vrchat.com/home/avatar/avtr_4d68e0ab-8f23-487e-91bd-c319036869f3",
+      "avatarUrl": "https://vrchat.com/home/avatar/avtr_4d68e0ab-8f23-487e-91bd-c319036869f3",
+      "urlUpdatedAt": "2027-01-01T08:09:48.605Z"
     }
   ]
 }
